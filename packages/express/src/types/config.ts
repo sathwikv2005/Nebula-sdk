@@ -82,11 +82,24 @@ export type NebulaExpressOptions = (BuiltInAdminAuthOptions | CustomAdminAuthOpt
 	errorHandler?: ErrorRequestHandler
 
 	/**
+	 * Configuration options for the Nebula Admin Dashboard.
+	 */
+	dashboard?: NebulaDashboardOptions
+
+	/**
 	 * Automatically require device authentication on all Nebula routes.
 	 * Set this to false if you want to apply authentication selectively.
 	 * @default false
 	 */
 	enableDeviceAuthOnAllRoutes?: boolean
+}
+
+export interface NebulaDashboardOptions {
+	/** Dashboard page title. */
+	title?: string
+
+	/** Dashboard favicon URL. */
+	favicon?: string
 }
 
 /**

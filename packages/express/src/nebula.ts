@@ -28,6 +28,7 @@ export class Nebula {
 			errorHandler,
 			enableDeviceAuthOnAllRoutes,
 			loginPath,
+			dashboard,
 			...config
 		} = options
 
@@ -68,6 +69,7 @@ export class Nebula {
 			this.adminStorage,
 			errorHandler,
 			enableDeviceAuthOnAllRoutes,
+			dashboard,
 		)
 	}
 

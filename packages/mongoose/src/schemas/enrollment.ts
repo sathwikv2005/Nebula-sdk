@@ -8,6 +8,11 @@ export const enrollmentSchema = new Schema(
 			unique: true,
 			immutable: true,
 		},
+		deviceId: {
+			type: String,
+			required: true,
+			unique: true,
+		},
 		codeHash: {
 			type: String,
 			required: true,

@@ -44,6 +44,10 @@ export class Nebula {
 			throw new Error('loginPath must be provided when using custom adminAuth middleware.')
 		}
 
+		if (loginPath && !adminAuth) {
+			throw new Error('loginPath can only be provided when using custom adminAuth middleware.')
+		}
+
 		this.ownsConnection = !connection
 		this.connection = connection ?? createConnection(uri!, mongooseOptions)
 
@@ -55,6 +59,7 @@ export class Nebula {
 		})
 
 		let resolvedAdminAuth = adminAuth
+		const customLogin = !!adminAuth
 
 		if (!resolvedAdminAuth) {
 			this.adminStorage = new AdminMongoAdapter(this.connection)
@@ -65,6 +70,7 @@ export class Nebula {
 		this.routerInstance = createNebulaRouter(
 			this.core,
 			resolvedAdminAuth!,
+			customLogin,
 			loginPath,
 			this.adminStorage,
 			errorHandler,

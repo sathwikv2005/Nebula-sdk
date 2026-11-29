@@ -18,6 +18,7 @@ const ROUTE_PREFIX = '/_nebula'
 export function createNebulaRouter(
 	core: CoreNebula,
 	adminAuth: RequestHandler,
+	customLogin: boolean,
 	loginPath?: string,
 	adminStorage?: AdminMongoAdapter,
 	errorHandler?: ErrorRequestHandler,
@@ -32,7 +33,12 @@ export function createNebulaRouter(
 	//dashboard
 	nebulaRouter.use(
 		'/dashboard',
-		createDashboardRouter({ apiRoute: `${ROUTE_PREFIX}`, loginPath, ...dashboardOptions }),
+		createDashboardRouter({
+			apiRoute: `${ROUTE_PREFIX}`,
+			loginPath,
+			customLogin,
+			...dashboardOptions,
+		}),
 	)
 
 	nebulaRouter.use('/admin', createAdminRouter(adminAuth, adminStorage))

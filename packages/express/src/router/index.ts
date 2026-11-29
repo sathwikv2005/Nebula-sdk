@@ -11,6 +11,7 @@ import { AdminMongoAdapter } from '../storage/mongodb/adapter.js'
 import { createAdminRouter } from './admin.js'
 import { createDashboardRouter } from '@nebula-sdk/dashboard'
 import { createDeviceRouter } from './device.js'
+import { NebulaDashboardOptions } from '../types/config.js'
 
 const ROUTE_PREFIX = '/_nebula'
 
@@ -21,6 +22,7 @@ export function createNebulaRouter(
 	adminStorage?: AdminMongoAdapter,
 	errorHandler?: ErrorRequestHandler,
 	enableDeviceAuthOnAllRoutes?: boolean,
+	dashboardOptions?: NebulaDashboardOptions,
 ): Router {
 	const router = express.Router()
 	const nebulaRouter = express.Router()
@@ -28,7 +30,10 @@ export function createNebulaRouter(
 	nebulaRouter.use(express.json())
 
 	//dashboard
-	nebulaRouter.use('/dashboard', createDashboardRouter({ apiRoute: `${ROUTE_PREFIX}`, loginPath }))
+	nebulaRouter.use(
+		'/dashboard',
+		createDashboardRouter({ apiRoute: `${ROUTE_PREFIX}`, loginPath, ...dashboardOptions }),
+	)
 
 	nebulaRouter.use('/admin', createAdminRouter(adminAuth, adminStorage))
 	nebulaRouter.use('/auth', createAuthRouter(core))

@@ -45,7 +45,7 @@ export function createEnrollmentRouter(core: CoreNebula, adminAuth: RequestHandl
 		asyncHandler(async (req, res) => {
 			const { code, publicKey, info } = req.body ?? {}
 
-			await core.enrollment.request({
+			const deviceId = await core.enrollment.request({
 				code,
 				publicKey,
 				info: parseDeviceInfo(info),
@@ -54,6 +54,7 @@ export function createEnrollmentRouter(core: CoreNebula, adminAuth: RequestHandl
 			res.status(202).json({
 				success: true,
 				message: 'Enrollment request submitted',
+				data: { deviceId },
 			})
 		}),
 	)

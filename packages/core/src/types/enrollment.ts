@@ -4,6 +4,7 @@ export type EnrollmentStatus = 'pending' | 'approved' | 'rejected' | 'expired'
 
 export interface EnrollmentRequest {
 	id: string
+	deviceId: string
 	codeHash: string
 	publicKey: string
 	info: DeviceInfo

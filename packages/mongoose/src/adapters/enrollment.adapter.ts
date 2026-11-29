@@ -172,7 +172,6 @@ export class EnrollmentAdapter {
 		codeHash: string,
 		requestId: string,
 		applicationId: string,
-		deviceId: string,
 		now: number,
 	): Promise<Device | null> {
 		const session = await this.models.Enrollment.db.startSession()
@@ -271,7 +270,7 @@ export class EnrollmentAdapter {
 				const [createdDevice] = await this.models.Device.create(
 					[
 						{
-							id: deviceId,
+							id: enrollment.deviceId,
 							applicationId,
 							publicKey: enrollment.publicKey,
 							info: enrollment.info,

@@ -47,7 +47,7 @@ export class EnrollmentService {
 		await this.config.storage.disableEnrollment()
 	}
 
-	async request(options: CreateEnrollmentOptions): Promise<void> {
+	async request(options: CreateEnrollmentOptions): Promise<string> {
 		const now = Date.now()
 
 		const window = await this.config.storage.getEnrollmentWindow()
@@ -66,8 +66,11 @@ export class EnrollmentService {
 
 		const publicKey = normalizePublicKey(options.publicKey)
 
+		const deviceId = randomUUID()
+
 		const request: EnrollmentRequest = {
 			id: randomUUID(),
+			deviceId: deviceId,
 			codeHash: hash(options.code, this.config.secret),
 			publicKey,
 			info: options.info ?? {},
@@ -83,6 +86,8 @@ export class EnrollmentService {
 				'Enrollment window is unavailable or another device has already requested enrollment',
 			)
 		}
+
+		return deviceId
 	}
 
 	async approve(requestId: string, applicationId: string, code: string): Promise<Device> {
@@ -96,7 +101,6 @@ export class EnrollmentService {
 			hash(code, this.config.secret),
 			requestId,
 			applicationId,
-			randomUUID(),
 			Date.now(),
 		)
 

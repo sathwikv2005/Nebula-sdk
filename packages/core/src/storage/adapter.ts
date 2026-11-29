@@ -24,7 +24,6 @@ export interface StorageAdapter {
 		codeHash: string,
 		requestId: string,
 		applicationId: string,
-		deviceId: string,
 		now: number,
 	): Promise<Device | null>
 	getEnrollmentReuests(): Promise<EnrollmentRequestResponse[]>

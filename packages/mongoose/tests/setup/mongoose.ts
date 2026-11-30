@@ -1,18 +1,22 @@
 import { afterAll, beforeAll, beforeEach } from 'vitest'
 import mongoose, { type Connection } from 'mongoose'
-import { MongoMemoryServer } from 'mongodb-memory-server'
+import { MongoMemoryReplSet } from 'mongodb-memory-server'
 
 import { createNebulaModels, initializeNebulaModels } from '../../src/models.js'
 
 type NebulaModels = ReturnType<typeof createNebulaModels>
 
 export function setupMongooseTestContext() {
-	let mongo: MongoMemoryServer | undefined
+	let mongo: MongoMemoryReplSet | undefined
 	let connection: Connection | undefined
 	let models: NebulaModels | undefined
 
 	beforeAll(async () => {
-		mongo = await MongoMemoryServer.create()
+		const mongo = await MongoMemoryReplSet.create({
+			replSet: {
+				count: 1,
+			},
+		})
 
 		connection = await mongoose.createConnection(mongo.getUri()).asPromise()
 

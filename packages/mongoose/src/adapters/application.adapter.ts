@@ -38,38 +38,6 @@ export class ApplicationAdapter {
 		await this.models.Application.deleteOne({ id }).exec()
 	}
 
-	async enableEnrollment(applicationId: string, expiresAt: number, now: number): Promise<boolean> {
-		const result = await this.models.Application.updateOne(
-			{ id: applicationId },
-			{
-				$set: {
-					enrollmentEnabled: true,
-					enrollmentExpiresAt: expiresAt,
-					enrollmentRequestId: null,
-					updatedAt: now,
-				},
-			},
-		).exec()
-
-		return result.matchedCount > 0
-	}
-
-	async disableEnrollment(applicationId: string): Promise<boolean> {
-		const result = await this.models.Application.updateOne(
-			{ id: applicationId },
-			{
-				$set: {
-					enrollmentEnabled: false,
-					enrollmentExpiresAt: null,
-					enrollmentRequestId: null,
-					updatedAt: Date.now(),
-				},
-			},
-		).exec()
-
-		return result.matchedCount > 0
-	}
-
 	async decrementDeviceCount(applicationId: string): Promise<void> {
 		await this.models.Application.updateOne(
 			{ id: applicationId, deviceCount: { $gt: 0 } },

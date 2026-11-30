@@ -33,7 +33,15 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/mongodb-binaries
-          key: mongodb-${{ runner.os }}-ubuntu-mongodb-memory-server
+          key: mongodb-${{ runner.os }}-${{ runner.arch }}-8.2.6
+
+      - name: Prepare MongoDB
+        run: |
+          pnpm --filter @nebula-sdk/mongoose exec node --input-type=module -e '
+            import { MongoMemoryServer } from "mongodb-memory-server";
+            const mongo = await MongoMemoryServer.create();
+            await mongo.stop();
+          '
 
       - name: Test Core
         run: pnpm --filter @nebula-sdk/core test

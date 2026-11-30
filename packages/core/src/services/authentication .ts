@@ -17,6 +17,7 @@ export class AuthenticationService {
 	private async createSession(
 		deviceId: string,
 		applicationId: string,
+		createdAt: number,
 		ttl: number,
 	): Promise<string> {
 		const device = await this.config.storage.getDevice(deviceId)
@@ -29,16 +30,19 @@ export class AuthenticationService {
 			throw new AuthenticationError('Invalid session TTL.')
 		}
 
+		if (!Number.isSafeInteger(createdAt) || createdAt < 0) {
+			throw new AuthenticationError('Invalid session creation time.')
+		}
+
 		const token = generateSessionToken()
-		const now = Date.now()
 
 		const toSave: Session = {
 			id: randomUUID(),
 			tokenHash: hashSessionToken(token),
 			deviceId,
 			applicationId,
-			createdAt: now,
-			expiresAt: now + ttl,
+			createdAt,
+			expiresAt: createdAt + ttl,
 		}
 
 		await this.config.storage.addSession(toSave)
@@ -114,6 +118,7 @@ export class AuthenticationService {
 		const sessionToken = await this.createSession(
 			deviceId,
 			device.applicationId,
+			now,
 			this.config.sessionTtlMs,
 		)
 		return sessionToken

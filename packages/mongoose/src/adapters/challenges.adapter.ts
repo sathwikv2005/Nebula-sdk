@@ -38,7 +38,7 @@ export class ChallengesAdapter {
 			},
 			{
 				upsert: true,
-				new: true,
+				returnDocument: 'after',
 				runValidators: true,
 			},
 		).exec()
@@ -57,7 +57,7 @@ export class ChallengesAdapter {
 				expiresAt: { $gt: new Date(now) },
 			},
 			{ $set: { consumedAt: new Date(now) } },
-			{ new: false },
+			{ returnDocument: 'before' },
 		)
 			.select({ _id: 0, __v: 0 })
 			.lean<StoredChallenge>()

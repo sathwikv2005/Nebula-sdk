@@ -66,7 +66,7 @@ export class EnrollmentAdapter {
 					},
 					{
 						upsert: true,
-						new: true,
+						returnDocument: 'after',
 						session,
 					},
 				).exec()
@@ -140,7 +140,7 @@ export class EnrollmentAdapter {
 						},
 					},
 					{
-						new: true,
+						returnDocument: 'after',
 						session,
 					},
 				).exec()
@@ -234,7 +234,7 @@ export class EnrollmentAdapter {
 						},
 					},
 					{
-						new: true,
+						returnDocument: 'after',
 						session,
 					},
 				).exec()
@@ -257,7 +257,7 @@ export class EnrollmentAdapter {
 						},
 					},
 					{
-						new: true,
+						returnDocument: 'after',
 						session,
 					},
 				).exec()

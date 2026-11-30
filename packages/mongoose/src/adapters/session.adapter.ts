@@ -20,7 +20,7 @@ export class SessionAdapter {
 
 		await this.models.Session.findOneAndReplace({ deviceId: session.deviceId }, document, {
 			upsert: true,
-			new: true,
+			returnDocument: 'after',
 			runValidators: true,
 		}).exec()
 	}

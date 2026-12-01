@@ -9,6 +9,9 @@ import { createNebulaRouter } from './router/index.js'
 import { createAuthDeviceMiddleware } from './api/authDevice.js'
 import { AdminMongoAdapter } from './storage/mongodb/adapter.js'
 import { createAdminAuthMiddleware } from './middleware/adminAuth.js'
+import { ExpressLogger } from './logger/expressLogger.js'
+import { NebulaExpressError } from './errors/expressError.js'
+import { NebulaExpressErrorCode } from './errors/errorCode.js'
 
 export class Nebula {
 	private readonly core: CoreNebula
@@ -17,6 +20,7 @@ export class Nebula {
 	private readonly routerInstance: Router
 	private readonly adminStorage?: AdminMongoAdapter
 	private adminCredentials?: AdminCredentials
+	private readonly logger?: ExpressLogger
 
 	constructor(options: NebulaOptions) {
 		const {
@@ -67,6 +71,20 @@ export class Nebula {
 			resolvedAdminAuth = createAdminAuthMiddleware(this.adminStorage)
 		}
 
+		if (config.logger) {
+			if (!config.loggerOptions) {
+				throw new NebulaExpressError(
+					'A log directory path must be passed along with logger.',
+					NebulaExpressErrorCode.INTERNAL_SERVER_ERROR,
+				)
+			}
+			this.logger = new ExpressLogger({
+				LoggerClass: config.logger,
+				loggerOptions: config.loggerOptions,
+				scope: 'express',
+			})
+		}
+
 		this.routerInstance = createNebulaRouter(
 			this.core,
 			resolvedAdminAuth!,
@@ -96,6 +114,8 @@ export class Nebula {
 				}
 			}
 		} catch (error) {
+			await this.logger?.close()
+
 			if (this.ownsConnection) {
 				await this.connection.close()
 			}
@@ -105,6 +125,8 @@ export class Nebula {
 	}
 
 	async close(): Promise<void> {
+		await this.logger?.close()
+
 		if (this.ownsConnection) {
 			await this.connection.close()
 		}

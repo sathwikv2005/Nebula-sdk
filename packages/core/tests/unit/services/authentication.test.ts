@@ -1,5 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
-import { AuthenticationService } from '../../../src/services/authentication .js'
+import { AuthenticationService } from '../../../src/services/authentication.js'
 import { AuthenticationError } from '../../../src/errors/authentication.js'
 import { hash, hashSessionToken } from '../../../src/crypto/hash.js'
 import type { StorageAdapter } from '../../../src/storage/adapter.js'

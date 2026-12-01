@@ -1,4 +1,5 @@
 import type { StorageAdapter } from '../storage/adapter.js'
+import type { Logger, LoggerConstructor, LoggerOptions } from '../logger/logger.js'
 
 export interface NebulaOptions {
 	/**
@@ -6,6 +7,16 @@ export interface NebulaOptions {
 	 * and enrollment data.
 	 */
 	storage: StorageAdapter
+
+	/**
+	 * Constructor for the logger implementation.
+	 */
+	logger?: LoggerConstructor
+
+	/**
+	 * Options passed to the logger constructor.
+	 */
+	loggerOptions?: LoggerOptions
 
 	/**
 	 * Secret used for hashing and verifying sensitive authentication data.
@@ -40,6 +51,7 @@ export interface NebulaOptions {
 
 export interface NebulaConfig {
 	storage: StorageAdapter
+	logger?: Logger
 	secret: string
 	enrollmentCodeLength: number
 	enrollmentCodeTtlMs: number

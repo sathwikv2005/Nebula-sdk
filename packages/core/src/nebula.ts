@@ -4,22 +4,20 @@ import { ConfigurationError } from './errors/index.js'
 import { EnrollmentService } from './services/enrollment.js'
 import { ApplicationService } from './services/application.js'
 import { SessionService } from './services/session.js'
-import { AuthenticationService } from './services/authentication .js'
+import { AuthenticationService } from './services/authentication.js'
 import { DeviceService } from './services/device.js'
+import type { LoggerConstructor, LoggerOptions } from './logger/logger.js'
+import { Logger } from './logger/logger.js'
+import path from 'node:path'
 
 const DEFAULT_ENROLLMENT_CODE_LENGTH = 6
 const DEFAULT_ENROLLMENT_CODE_TTL = 300_000
 const DEFAULT_CHALLENGE_TTL = 60_000
 const DEFAULT_SESSION_TTL = 15 * 60_000
 
-function validateDuration(name: string, value: number): void {
-	if (!Number.isSafeInteger(value) || value <= 0) {
-		throw new ConfigurationError(`${name} must be a positive safe integer`)
-	}
-}
-
 export class Nebula {
 	private readonly config: NebulaConfig
+
 	public readonly enrollment: EnrollmentService
 	public readonly application: ApplicationService
 	public readonly session: SessionService
@@ -27,6 +25,50 @@ export class Nebula {
 	public readonly device: DeviceService
 
 	constructor(options: NebulaOptions) {
+		this.validateOptions(options)
+
+		this.config = this.createConfig(options)
+
+		this.enrollment = new EnrollmentService(this.config)
+		this.application = new ApplicationService(this.config)
+		this.session = new SessionService(this.config)
+		this.authentication = new AuthenticationService(this.config)
+		this.device = new DeviceService(this.config)
+	}
+
+	async initialize(): Promise<void> {
+		await this.config.storage.initialize?.()
+	}
+
+	private createConfig(options: NebulaOptions): NebulaConfig {
+		const config: NebulaConfig = {
+			storage: options.storage,
+			secret: options.secret,
+			enrollmentCodeLength: options.enrollmentCodeLength ?? DEFAULT_ENROLLMENT_CODE_LENGTH,
+			enrollmentCodeTtlMs: options.enrollmentCodeTtlMs ?? DEFAULT_ENROLLMENT_CODE_TTL,
+			challengeTtlMs: options.challengeTtlMs ?? DEFAULT_CHALLENGE_TTL,
+			sessionTtlMs: options.sessionTtlMs ?? DEFAULT_SESSION_TTL,
+		}
+
+		if (options.logger) {
+			config.logger = this.createLogger(options.logger, options.loggerOptions!, 'core')
+		}
+
+		return config
+	}
+
+	private createLogger(
+		LoggerClass: LoggerConstructor,
+		options: LoggerOptions,
+		scope: string,
+	): Logger {
+		return new LoggerClass({
+			...options,
+			dir: path.join(options.dir, scope),
+		})
+	}
+
+	private validateOptions(options: NebulaOptions): void {
 		if (!options || typeof options !== 'object') {
 			throw new ConfigurationError('Options must be an object')
 		}
@@ -41,12 +83,6 @@ export class Nebula {
 
 		const enrollmentCodeLength = options.enrollmentCodeLength ?? DEFAULT_ENROLLMENT_CODE_LENGTH
 
-		const enrollmentCodeTtlMs = options.enrollmentCodeTtlMs ?? DEFAULT_ENROLLMENT_CODE_TTL
-
-		const challengeTtlMs = options.challengeTtlMs ?? DEFAULT_CHALLENGE_TTL
-
-		const sessionTtlMs = options.sessionTtlMs ?? DEFAULT_SESSION_TTL
-
 		if (
 			!Number.isInteger(enrollmentCodeLength) ||
 			enrollmentCodeLength < 6 ||
@@ -55,27 +91,23 @@ export class Nebula {
 			throw new ConfigurationError('Enrollment code length must be an integer between 6 and 12')
 		}
 
-		validateDuration('enrollmentCodeTtlMs', enrollmentCodeTtlMs)
-		validateDuration('challengeTtlMs', challengeTtlMs)
-		validateDuration('sessionTtlMs', sessionTtlMs)
+		validateDuration(
+			'enrollmentCodeTtlMs',
+			options.enrollmentCodeTtlMs ?? DEFAULT_ENROLLMENT_CODE_TTL,
+		)
 
-		this.config = {
-			storage: options.storage,
-			secret: options.secret,
-			enrollmentCodeLength,
-			enrollmentCodeTtlMs,
-			challengeTtlMs,
-			sessionTtlMs,
+		validateDuration('challengeTtlMs', options.challengeTtlMs ?? DEFAULT_CHALLENGE_TTL)
+
+		validateDuration('sessionTtlMs', options.sessionTtlMs ?? DEFAULT_SESSION_TTL)
+
+		if (options.logger && !options.loggerOptions?.dir) {
+			throw new ConfigurationError('A log directory path must be passed along with logger.')
 		}
-
-		this.enrollment = new EnrollmentService(this.config)
-		this.application = new ApplicationService(this.config)
-		this.session = new SessionService(this.config)
-		this.authentication = new AuthenticationService(this.config)
-		this.device = new DeviceService(this.config)
 	}
+}
 
-	async initialize(): Promise<void> {
-		await this.config.storage.initialize?.()
+function validateDuration(name: string, value: number): void {
+	if (!Number.isSafeInteger(value) || value <= 0) {
+		throw new ConfigurationError(`${name} must be a positive safe integer`)
 	}
 }

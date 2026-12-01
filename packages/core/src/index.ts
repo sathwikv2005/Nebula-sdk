@@ -19,6 +19,7 @@ export type { Challenge } from './types/challenge.js'
 export type { Session, SessionWithDevice } from './types/session.js'
 
 export type { StorageAdapter } from './storage/adapter.ts'
+export type { Logger } from './logger/logger.js'
 
 // Public errors
 export * from './errors/index.js'

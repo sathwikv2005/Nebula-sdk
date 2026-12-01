@@ -1,7 +1,7 @@
 import type { FileHandle } from 'node:fs/promises'
 
 import type { Logger as ILogger } from '@nebula-sdk/core'
-import type { LoggerOptions } from './types/options.js'
+import type { LoggerOptions } from '@nebula-sdk/core'
 
 import { openLogFile } from './operations/openLogFile.js'
 import { writeFile } from './operations/writeFile.js'

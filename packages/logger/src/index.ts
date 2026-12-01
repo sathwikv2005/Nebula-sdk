@@ -1,1 +1,1 @@
-export type { LoggerOptions } from './types/options.js'
+export type { LoggerOptions } from '@nebula-sdk/core'

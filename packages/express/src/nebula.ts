@@ -94,6 +94,7 @@ export class Nebula {
 			errorHandler,
 			enableDeviceAuthOnAllRoutes,
 			dashboard,
+			this.logger,
 		)
 	}
 

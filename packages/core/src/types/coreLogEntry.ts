@@ -1,9 +1,9 @@
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error'
 
 export interface CoreLogEntry {
-	timestamp: string
+	timestamp?: string
 	level: LogLevel
-	scope: 'core'
+	scope?: 'core'
 	service: string
 	event: string
 	message: string

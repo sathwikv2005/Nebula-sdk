@@ -23,8 +23,13 @@ export class CoreLogger {
 
 	async write(entry: CoreLogEntry): Promise<void> {
 		try {
-			const string = JSON.stringify(entry)
-			await this.logger.write(string)
+			const normalizedEntry = {
+				...entry,
+				timestamp: entry.timestamp ?? new Date().toISOString(),
+				scope: entry.scope ?? 'core',
+			}
+
+			await this.logger.write(JSON.stringify(normalizedEntry))
 		} catch (err) {
 			this.errorHandler(err)
 		}

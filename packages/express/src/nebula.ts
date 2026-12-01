@@ -137,6 +137,9 @@ export class Nebula {
 	}
 
 	authDevice(): RequestHandler {
-		return createAuthDeviceMiddleware((token) => this.core.session.validateSession(token))
+		return createAuthDeviceMiddleware(
+			(token) => this.core.session.validateSession(token),
+			this.logger,
+		)
 	}
 }

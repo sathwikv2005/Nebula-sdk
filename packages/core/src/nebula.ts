@@ -6,6 +6,8 @@ import { ApplicationService } from './services/application.js'
 import { SessionService } from './services/session.js'
 import { AuthenticationService } from './services/authentication .js'
 import { DeviceService } from './services/device.js'
+import { Logger, LoggerConstructor, LoggerOptions } from './logger/logger.js'
+import path from 'node:path'
 
 const DEFAULT_ENROLLMENT_CODE_LENGTH = 6
 const DEFAULT_ENROLLMENT_CODE_TTL = 300_000
@@ -68,6 +70,13 @@ export class Nebula {
 			sessionTtlMs,
 		}
 
+		if (options.logger) {
+			if (!options.loggerOptions?.dir)
+				throw new ConfigurationError('A log directory path must be passed along with logger.')
+
+			this.config.logger = this.createLogger(options.logger, options.loggerOptions, 'core')
+		}
+
 		this.enrollment = new EnrollmentService(this.config)
 		this.application = new ApplicationService(this.config)
 		this.session = new SessionService(this.config)
@@ -77,5 +86,16 @@ export class Nebula {
 
 	async initialize(): Promise<void> {
 		await this.config.storage.initialize?.()
+	}
+
+	private createLogger(
+		LoggerClass: LoggerConstructor,
+		options: LoggerOptions,
+		scope: string,
+	): Logger {
+		return new LoggerClass({
+			...options,
+			dir: path.join(options.dir, scope),
+		})
 	}
 }

@@ -104,6 +104,15 @@ importers:
         specifier: ^5.9.0
         version: 5.9.3
 
+  packages/logger:
+    devDependencies:
+      '@nebula-sdk/core':
+        specifier: workspace:*
+        version: link:../core
+      '@types/node':
+        specifier: ^26.6.6
+        version: 26.6.6
+
   packages/mongoose:
     dependencies:
       '@nebula-sdk/core':

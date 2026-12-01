@@ -5,6 +5,8 @@ import type { NebulaConfig } from '../types/config.js'
 
 import { ApplicationError } from '../errors/application.js'
 
+const SERVICE_NAME = 'APPLICATION'
+
 export interface CreateApplicationOptions {
 	name: string
 	enrollmentEnabled?: boolean
@@ -35,6 +37,17 @@ export class ApplicationService {
 		}
 
 		await this.config.storage.createApplication(application)
+
+		await this.config.logger?.write({
+			level: 'info',
+			service: SERVICE_NAME,
+			event: 'application.created',
+			message: 'An application was created.',
+			metadata: {
+				applicationId: application.id,
+				name: application.name,
+			},
+		})
 
 		return application
 	}
@@ -76,7 +89,21 @@ export class ApplicationService {
 
 		await this.config.storage.updateApplication(id, safeUpdates)
 
-		return this.get(id)
+		const updatedApplication = await this.get(id)
+
+		await this.config.logger?.write({
+			level: 'info',
+			service: SERVICE_NAME,
+			event: 'application.updated',
+			message: 'An application was updated.',
+			metadata: {
+				applicationId: id,
+				previousName: application.name,
+				updatedName: updatedApplication.name,
+			},
+		})
+
+		return updatedApplication
 	}
 
 	async delete(id: string): Promise<void> {
@@ -87,5 +114,16 @@ export class ApplicationService {
 		}
 
 		await this.config.storage.deleteApplication(id)
+
+		await this.config.logger?.write({
+			level: 'warn',
+			service: SERVICE_NAME,
+			event: 'application.deleted',
+			message: 'An application was deleted.',
+			metadata: {
+				applicationId: id,
+				name: application.name,
+			},
+		})
 	}
 }

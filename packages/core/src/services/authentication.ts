@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+
 import {
 	generateChallenge,
 	generateSessionToken,
@@ -6,11 +7,17 @@ import {
 	hashSessionToken,
 	verifyHash,
 } from '../crypto/hash.js'
-import { Challenge } from '../types/challenge.js'
-import { NebulaConfig } from '../types/config.js'
+
 import { verifySignature } from '../crypto/keys.js'
-import { Session } from '../types/session.js'
+
+import type { Challenge } from '../types/challenge.js'
+import type { NebulaConfig } from '../types/config.js'
+import type { Session } from '../types/session.js'
+
 import { AuthenticationError } from '../errors/authentication.js'
+
+const SERVICE_NAME = 'authentication'
+
 export class AuthenticationService {
 	constructor(private readonly config: NebulaConfig) {}
 
@@ -47,6 +54,19 @@ export class AuthenticationService {
 
 		await this.config.storage.addSession(toSave)
 
+		await this.config.logger?.write({
+			level: 'info',
+			service: SERVICE_NAME,
+			event: 'session.created',
+			message: 'An authentication session was created.',
+			metadata: {
+				sessionId: toSave.id,
+				deviceId,
+				applicationId,
+				expiresAt: toSave.expiresAt,
+			},
+		})
+
 		return token
 	}
 
@@ -70,6 +90,19 @@ export class AuthenticationService {
 		}
 
 		await this.config.storage.addChallenge(toSave)
+
+		await this.config.logger?.write({
+			level: 'debug',
+			service: SERVICE_NAME,
+			event: 'authentication.challenge_created',
+			message: 'An authentication challenge was generated.',
+			metadata: {
+				challengeId: toSave.id,
+				deviceId,
+				applicationId: device.applicationId,
+				expiresAt: toSave.expiresAt,
+			},
+		})
 
 		return challenge
 	}
@@ -106,6 +139,16 @@ export class AuthenticationService {
 		const validSignature = verifySignature(device.publicKey, challenge, signature)
 
 		if (!validSignature) {
+			await this.config.logger?.write({
+				level: 'warn',
+				service: SERVICE_NAME,
+				event: 'authentication.signature_invalid',
+				message: 'Device authentication failed due to an invalid signature.',
+				metadata: {
+					deviceId,
+				},
+			})
+
 			throw new AuthenticationError('Invalid signature.')
 		}
 
@@ -121,6 +164,17 @@ export class AuthenticationService {
 			now,
 			this.config.sessionTtlMs,
 		)
+
+		await this.config.logger?.write({
+			level: 'info',
+			service: SERVICE_NAME,
+			event: 'authentication.succeeded',
+			message: 'Device authentication succeeded.',
+			metadata: {
+				deviceId,
+			},
+		})
+
 		return sessionToken
 	}
 }

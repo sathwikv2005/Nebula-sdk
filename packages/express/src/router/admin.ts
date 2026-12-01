@@ -1,17 +1,20 @@
 import express, { type RequestHandler, type Router } from 'express'
-import { randomBytes, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 
 import { AdminMongoAdapter } from '../storage/mongodb/adapter.js'
 import { NebulaExpressError } from '../errors/expressError.js'
 import { NebulaExpressErrorCode } from '../errors/errorCode.js'
 import { generateSessionToken, hashToken, verifyPassword } from '../utils/hash.js'
+import type { ExpressLogger } from '../logger/expressLogger.js'
 
 const SESSION_COOKIE = 'nebula_admin_session'
 const DEFAULT_SESSION_TTL = 24 * 60 * 60 * 1000
+const SERVICE_NAME = 'admin'
 
 export function createAdminRouter(
 	adminAuth: RequestHandler,
 	adminStorage?: AdminMongoAdapter,
+	logger?: ExpressLogger,
 ): Router {
 	const router = express.Router()
 
@@ -54,6 +57,17 @@ export function createAdminRouter(
 			const admin = await adminStorage.findAdminByUsername(username)
 
 			if (!admin || admin.disabledAt || !(await verifyPassword(password, admin.passwordHash))) {
+				await logger?.write({
+					level: 'warn',
+					service: SERVICE_NAME,
+					event: 'admin.login_failed',
+					message: 'An admin login attempt failed.',
+					metadata: {
+						username,
+						ip: req.ip,
+					},
+				})
+
 				return next(
 					new NebulaExpressError(
 						'Invalid username or password.',
@@ -65,8 +79,10 @@ export function createAdminRouter(
 			const token = generateSessionToken()
 			const expiresAt = new Date(Date.now() + DEFAULT_SESSION_TTL)
 
+			const sessionId = randomUUID()
+
 			await adminStorage.createSession({
-				id: randomUUID(),
+				id: sessionId,
 				adminId: admin.id,
 				tokenHash: hashToken(token),
 				expiresAt,
@@ -76,6 +92,20 @@ export function createAdminRouter(
 				...cookieOptions,
 				maxAge: DEFAULT_SESSION_TTL,
 				expires: expiresAt,
+			})
+
+			await logger?.write({
+				level: 'info',
+				service: SERVICE_NAME,
+				event: 'admin.login_succeeded',
+				message: 'An admin successfully authenticated.',
+				metadata: {
+					adminId: admin.id,
+					sessionId,
+					username: admin.username,
+					ip: req.ip,
+					expiresAt,
+				},
 			})
 
 			return res.status(200).json({
@@ -101,6 +131,18 @@ export function createAdminRouter(
 
 				if (session) {
 					await adminStorage.deleteSession(session.id)
+
+					await logger?.write({
+						level: 'info',
+						service: SERVICE_NAME,
+						event: 'admin.logout',
+						message: 'An admin logged out.',
+						metadata: {
+							adminId: session.adminId,
+							sessionId: session.id,
+							ip: req.ip,
+						},
+					})
 				}
 			}
 
@@ -118,7 +160,6 @@ export function createAdminRouter(
 	// Admin-only routes
 	router.use(adminAuth)
 
-	// Check if the session is valid.
 	router.get('/session', (req, res) => {
 		res.sendStatus(200)
 	})

@@ -1,5 +1,6 @@
 import type { StorageAdapter } from '../storage/adapter.js'
 import type { Logger, LoggerConstructor, LoggerOptions } from '../logger/logger.js'
+import { CoreLogger } from '../logger/coreLogger.js'
 
 export interface NebulaOptions {
 	/**
@@ -51,7 +52,7 @@ export interface NebulaOptions {
 
 export interface NebulaConfig {
 	storage: StorageAdapter
-	logger?: Logger
+	logger?: CoreLogger
 	secret: string
 	enrollmentCodeLength: number
 	enrollmentCodeTtlMs: number

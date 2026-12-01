@@ -1,6 +1,9 @@
 import { DeviceError } from '../errors/device.js'
-import { NebulaConfig } from '../types/config.js'
-import { Device } from '../types/device.js'
+
+import type { NebulaConfig } from '../types/config.js'
+import type { Device } from '../types/device.js'
+
+const SERVICE_NAME = 'device'
 
 export class DeviceService {
 	constructor(private readonly config: NebulaConfig) {}
@@ -35,5 +38,17 @@ export class DeviceService {
 
 		await this.config.storage.deleteDevice(deviceId)
 		await this.config.storage.decrementDeviceCount(device.applicationId)
+
+		await this.config.logger?.write({
+			level: 'warn',
+			service: SERVICE_NAME,
+			event: 'device.deleted',
+			message: 'A device was deleted.',
+			metadata: {
+				deviceId,
+				deviceName: device.info.name,
+				applicationId: device.applicationId,
+			},
+		})
 	}
 }

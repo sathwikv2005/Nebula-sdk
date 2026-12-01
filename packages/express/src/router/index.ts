@@ -12,6 +12,7 @@ import { createAdminRouter } from './admin.js'
 import { createDashboardRouter } from '@nebula-sdk/dashboard'
 import { createDeviceRouter } from './device.js'
 import { NebulaDashboardOptions } from '../types/config.js'
+import { ExpressLogger } from '../logger/expressLogger.js'
 
 const ROUTE_PREFIX = '/_nebula'
 
@@ -24,6 +25,7 @@ export function createNebulaRouter(
 	errorHandler?: ErrorRequestHandler,
 	enableDeviceAuthOnAllRoutes?: boolean,
 	dashboardOptions?: NebulaDashboardOptions,
+	logger?: ExpressLogger,
 ): Router {
 	const router = express.Router()
 	const nebulaRouter = express.Router()
@@ -41,7 +43,7 @@ export function createNebulaRouter(
 		}),
 	)
 
-	nebulaRouter.use('/admin', createAdminRouter(adminAuth, adminStorage))
+	nebulaRouter.use('/admin', createAdminRouter(adminAuth, adminStorage, logger))
 	nebulaRouter.use('/auth', createAuthRouter(core))
 	nebulaRouter.use('/applications', adminAuth, createApplicationRouter(core))
 	nebulaRouter.use('/device', adminAuth, createDeviceRouter(core))

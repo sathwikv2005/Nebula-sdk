@@ -9,6 +9,7 @@ import { DeviceService } from './services/device.js'
 import type { LoggerConstructor, LoggerOptions } from './logger/logger.js'
 import { Logger } from './logger/logger.js'
 import path from 'node:path'
+import { CoreLogger, CoreLoggerOptions } from './logger/coreLogger.js'
 
 const DEFAULT_ENROLLMENT_CODE_LENGTH = 6
 const DEFAULT_ENROLLMENT_CODE_TTL = 300_000
@@ -51,21 +52,18 @@ export class Nebula {
 		}
 
 		if (options.logger) {
-			config.logger = this.createLogger(options.logger, options.loggerOptions!, 'core')
+			config.logger = this.createLogger({
+				LoggerClass: options.logger,
+				loggerOptions: options.loggerOptions!,
+				scope: 'core',
+			})
 		}
 
 		return config
 	}
 
-	private createLogger(
-		LoggerClass: LoggerConstructor,
-		options: LoggerOptions,
-		scope: string,
-	): Logger {
-		return new LoggerClass({
-			...options,
-			dir: path.join(options.dir, scope),
-		})
+	private createLogger(params: CoreLoggerOptions): CoreLogger {
+		return new CoreLogger(params)
 	}
 
 	private validateOptions(options: NebulaOptions): void {

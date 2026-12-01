@@ -1,7 +1,9 @@
 import { hashSessionToken } from '../crypto/hash.js'
 import { SessionError } from '../errors/session.js'
-import { NebulaConfig } from '../types/config.js'
-import { Session, SessionWithDevice } from '../types/session.js'
+import type { NebulaConfig } from '../types/config.js'
+import type { SessionWithDevice } from '../types/session.js'
+
+const SERVICE_NAME = 'session'
 
 export class SessionService {
 	constructor(private readonly config: NebulaConfig) {}
@@ -32,9 +34,34 @@ export class SessionService {
 		}
 
 		await this.config.storage.revokeSession(session.id)
+
+		await this.config.logger?.write({
+			level: 'info',
+			service: SERVICE_NAME,
+			event: 'session.revoked',
+			message: 'An authentication session was revoked.',
+			metadata: {
+				sessionId: session.id,
+				deviceId: session.deviceId,
+				applicationId: session.applicationId,
+			},
+		})
 	}
 
 	async revokeDeviceSessions(deviceId: string): Promise<number> {
-		return this.config.storage.revokeDeviceSessions(deviceId)
+		const revokedCount = await this.config.storage.revokeDeviceSessions(deviceId)
+
+		await this.config.logger?.write({
+			level: 'info',
+			service: SERVICE_NAME,
+			event: 'session.device_sessions_revoked',
+			message: 'Authentication sessions for a device were revoked.',
+			metadata: {
+				deviceId,
+				revokedCount,
+			},
+		})
+
+		return revokedCount
 	}
 }

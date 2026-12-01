@@ -9,6 +9,8 @@ import { EnrollmentError } from '../errors/index.js'
 import { hash } from '../crypto/hash.js'
 import { normalizePublicKey, validatePublicKey } from '../crypto/keys.js'
 
+const SERVICE_NAME = 'ENROLLMENT'
+
 export interface CreateEnrollmentOptions {
 	code: string
 	publicKey: string
@@ -40,11 +42,26 @@ export class EnrollmentService {
 			throw new EnrollmentError('Could not enable enrollment')
 		}
 
+		await this.config.logger?.write({
+			level: 'info',
+			service: SERVICE_NAME,
+			event: 'enrollment.enabled',
+			message: 'enrollment was enabled.',
+			metadata: { expiresAt },
+		})
+
 		return { expiresAt }
 	}
 
 	async disable(): Promise<void> {
 		await this.config.storage.disableEnrollment()
+
+		await this.config.logger?.write({
+			level: 'info',
+			service: SERVICE_NAME,
+			event: 'enrollment.disabled',
+			message: 'enrollment was disabled.',
+		})
 	}
 
 	async request(options: CreateEnrollmentOptions): Promise<string> {
@@ -87,6 +104,14 @@ export class EnrollmentService {
 			)
 		}
 
+		await this.config.logger?.write({
+			level: 'info',
+			service: SERVICE_NAME,
+			event: 'enrollment.requested',
+			message: 'A device enrollment was requested.',
+			metadata: { ...options.info, requestId: request.id, deviceId, expiresAt: request.expiresAt },
+		})
+
 		return deviceId
 	}
 
@@ -97,11 +122,13 @@ export class EnrollmentService {
 			throw new EnrollmentError('Application not found')
 		}
 
+		const now = Date.now()
+
 		const device = await this.config.storage.approveEnrollment(
 			hash(code, this.config.secret),
 			requestId,
 			applicationId,
-			Date.now(),
+			now,
 		)
 
 		if (!device) {
@@ -110,6 +137,14 @@ export class EnrollmentService {
 
 		await this.config.storage.updateApplication(applicationId, {
 			deviceCount: application.deviceCount + 1,
+		})
+
+		await this.config.logger?.write({
+			level: 'info',
+			service: SERVICE_NAME,
+			event: 'enrollment.approved',
+			message: 'A device enrollment was approved.',
+			metadata: { ...device.info, deviceId: device.id },
 		})
 
 		return device

@@ -3,13 +3,23 @@ import type { SessionWithDevice } from '@nebula-sdk/core'
 
 import { NebulaExpressError } from '../errors/expressError.js'
 import { NebulaExpressErrorCode } from '../errors/errorCode.js'
-import { NebulaExpressSession } from '../types/nebulaExpressSession.js'
+import type { NebulaExpressSession } from '../types/nebulaExpressSession.js'
+import type { ExpressLogger } from '../logger/expressLogger.js'
 
 type SessionValidator = (token: string) => Promise<SessionWithDevice>
 
-export function createAuthDeviceMiddleware(validateSession: SessionValidator): RequestHandler {
+export function createAuthDeviceMiddleware(
+	validateSession: SessionValidator,
+	logger?: ExpressLogger,
+): RequestHandler {
 	return async (req, _res, next) => {
 		const token = req.get('X-Nebula-Token')
+
+		const requestMetadata = {
+			method: req.method,
+			route: req.originalUrl,
+			ip: req.ip,
+		}
 
 		if (!token) {
 			return next(
@@ -21,11 +31,24 @@ export function createAuthDeviceMiddleware(validateSession: SessionValidator): R
 		}
 
 		try {
-			const { ...sessionData } = await validateSession(token)
+			const sessionData = await validateSession(token)
 
 			const session: NebulaExpressSession = sessionData.session
 
 			req.nebula = { session, device: sessionData.device }
+
+			await logger?.write({
+				level: 'debug',
+				service: 'express',
+				event: 'request.authenticated',
+				message: 'A request was successfully authenticated.',
+				metadata: {
+					...requestMetadata,
+					deviceId: sessionData.device?.id,
+					applicationId: sessionData.device?.applicationId,
+					sessionId: session.id,
+				},
+			})
 
 			next()
 		} catch (error) {

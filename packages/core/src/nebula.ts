@@ -9,7 +9,7 @@ import { DeviceService } from './services/device.js'
 import type { LoggerConstructor, LoggerOptions } from './logger/logger.js'
 import { Logger } from './logger/logger.js'
 import path from 'node:path'
-import { CoreLogger, CoreLoggerOptions } from './logger/CoreLogger.js'
+import { CoreLogger, CoreLoggerOptions } from './logger/coreLogger.js'
 
 const DEFAULT_ENROLLMENT_CODE_LENGTH = 6
 const DEFAULT_ENROLLMENT_CODE_TTL = 300_000

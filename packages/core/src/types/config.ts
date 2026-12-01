@@ -1,6 +1,6 @@
 import type { StorageAdapter } from '../storage/adapter.js'
 import type { Logger, LoggerConstructor, LoggerOptions } from '../logger/logger.js'
-import { CoreLogger } from '../logger/CoreLogger.js'
+import { CoreLogger } from '../logger/coreLogger.js'
 
 export interface NebulaOptions {
 	/**

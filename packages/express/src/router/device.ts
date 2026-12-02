@@ -80,7 +80,7 @@ export function createDeviceRouter(core: CoreNebula): Router {
 
 			res.json({
 				success: true,
-				message: 'Device revoked successfully',
+				message: 'Device restored successfully',
 			})
 		}),
 	)

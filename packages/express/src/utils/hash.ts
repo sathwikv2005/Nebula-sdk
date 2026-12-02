@@ -26,9 +26,15 @@ export function hashPassword(password: string): Promise<string> {
 }
 
 export function verifyPassword(password: string, storedHash: string): Promise<boolean> {
-	const [saltHex, keyHex] = storedHash.split(':')
+	const parts = storedHash.split(':')
 
-	if (!saltHex || !keyHex) return Promise.resolve(false)
+	if (parts.length !== 2) return Promise.resolve(false)
+
+	const [saltHex, keyHex] = parts
+
+	if (!/^[a-f0-9]{32}$/i.test(saltHex) || !/^[a-f0-9]{128}$/i.test(keyHex)) {
+		return Promise.resolve(false)
+	}
 
 	const salt = Buffer.from(saltHex, 'hex')
 	const storedKey = Buffer.from(keyHex, 'hex')

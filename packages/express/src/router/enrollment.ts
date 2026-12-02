@@ -6,20 +6,6 @@ import type { Nebula as CoreNebula } from '@nebula-sdk/core'
 import { asyncHandler } from '../utils/async-handler.js'
 import { parseDeviceInfo } from '../utils/parseDeviceInfo.js'
 
-const enrollmentLimiter = rateLimit({
-	windowMs: 60 * 1000,
-	limit: 5,
-	standardHeaders: 'draft-8',
-	legacyHeaders: false,
-	message: {
-		success: false,
-		error: {
-			code: 'TOO_MANY_REQUESTS',
-			message: 'Too many enrollment attempts. Please try again later.',
-		},
-	},
-})
-
 function getString(value: unknown, field: string, res: Response): string | null {
 	if (typeof value !== 'string' || !value.trim()) {
 		res.status(400).json({
@@ -36,6 +22,20 @@ function getString(value: unknown, field: string, res: Response): string | null 
 }
 
 export function createEnrollmentRouter(core: CoreNebula, adminAuth: RequestHandler): Router {
+	const enrollmentLimiter = rateLimit({
+		windowMs: 60 * 1000,
+		limit: 5,
+		standardHeaders: 'draft-8',
+		legacyHeaders: false,
+		message: {
+			success: false,
+			error: {
+				code: 'TOO_MANY_REQUESTS',
+				message: 'Too many enrollment attempts. Please try again later.',
+			},
+		},
+	})
+
 	const router = Router()
 
 	// Public: a new device requests enrollment.
@@ -125,8 +125,10 @@ export function createEnrollmentRouter(core: CoreNebula, adminAuth: RequestHandl
 			if (!requestId) return
 
 			const applicationId = getString(req.body?.applicationId, 'applicationId', res)
+			if (!applicationId) return
+
 			const code = getString(req.body?.code, 'code', res)
-			if (!applicationId || !code) return
+			if (!code) return
 
 			const device = await core.enrollment.approve(requestId, applicationId, code)
 

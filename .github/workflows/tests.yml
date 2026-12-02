@@ -63,6 +63,9 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Build workspace dependencies
+        run: pnpm --filter "@nebula-sdk/mongoose^..." build
+
       - name: Cache MongoDB binary
         uses: actions/cache@v4
         with:
@@ -96,6 +99,9 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+
+      - name: Build workspace dependencies
+        run: pnpm --filter "@nebula-sdk/express^..." build
 
       - name: Cache MongoDB binary
         uses: actions/cache@v4

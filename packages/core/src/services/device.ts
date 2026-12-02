@@ -79,4 +79,32 @@ export class DeviceService {
 			},
 		})
 	}
+
+	async restoreDevice(deviceId: string): Promise<void> {
+		const device = await this.config.storage.getDevice(deviceId)
+
+		if (!device) {
+			throw new DeviceError('Device not found')
+		}
+
+		if (device.status === 'active') {
+			return
+		}
+
+		await this.config.storage.updateDevice(deviceId, {
+			status: 'active',
+		})
+
+		await this.config.logger?.write({
+			level: 'info',
+			service: SERVICE_NAME,
+			event: 'device.restored',
+			message: 'A device was restored.',
+			metadata: {
+				deviceId,
+				deviceName: device.info.name,
+				applicationId: device.applicationId,
+			},
+		})
+	}
 }

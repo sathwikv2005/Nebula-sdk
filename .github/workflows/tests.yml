@@ -7,30 +7,61 @@ on:
       - main
 
 jobs:
-  test:
-    name: Test Packages
+  format:
+    name: Check Formatting
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v4
         with:
           version: 11.13.1
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
 
-      - name: Check Formatting
-        run: pnpm format:check
+  test-core:
+    name: Test Core
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.13.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @nebula-sdk/core test
+
+  test-mongoose:
+    name: Test Mongoose
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.13.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
 
       - name: Cache MongoDB binary
         uses: actions/cache@v4
@@ -46,8 +77,4 @@ jobs:
             await mongo.stop();
           '
 
-      - name: Test Core
-        run: pnpm --filter @nebula-sdk/core test
-
-      - name: Test Mongoose
-        run: pnpm --filter @nebula-sdk/mongoose test
+      - run: pnpm --filter @nebula-sdk/mongoose test

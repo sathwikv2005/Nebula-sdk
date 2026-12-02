@@ -164,4 +164,46 @@ describe('DeviceService', () => {
 			expect(storage.decrementDeviceCount).toHaveBeenCalledWith('another-application')
 		})
 	})
+
+	describe('revokeDevice', () => {
+		it('should revoke an active device', async () => {
+			await service.revokeDevice(device.id)
+
+			expect(storage.getDevice).toHaveBeenCalledWith(device.id)
+			expect(storage.updateDevice).toHaveBeenCalledWith(device.id, {
+				status: 'revoked',
+			})
+		})
+
+		it('should not update an already revoked device', async () => {
+			storage.getDevice.mockResolvedValue({
+				...device,
+				status: 'revoked',
+			})
+
+			await service.revokeDevice(device.id)
+
+			expect(storage.updateDevice).not.toHaveBeenCalled()
+		})
+
+		it('should throw when the device does not exist', async () => {
+			storage.getDevice.mockResolvedValue(null)
+
+			await expect(service.revokeDevice('unknown-device')).rejects.toThrow(DeviceError)
+
+			expect(storage.updateDevice).not.toHaveBeenCalled()
+		})
+
+		it('should propagate errors when updating the device fails', async () => {
+			storage.updateDevice.mockRejectedValue(new Error('Update failed'))
+
+			await expect(service.revokeDevice(device.id)).rejects.toThrow('Update failed')
+		})
+
+		it('should not modify the application device count', async () => {
+			await service.revokeDevice(device.id)
+
+			expect(storage.decrementDeviceCount).not.toHaveBeenCalled()
+		})
+	})
 })

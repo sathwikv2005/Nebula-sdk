@@ -51,4 +51,32 @@ export class DeviceService {
 			},
 		})
 	}
+
+	async revokeDevice(deviceId: string): Promise<void> {
+		const device = await this.config.storage.getDevice(deviceId)
+
+		if (!device) {
+			throw new DeviceError('Device not found')
+		}
+
+		if (device.status === 'revoked') {
+			return
+		}
+
+		await this.config.storage.updateDevice(deviceId, {
+			status: 'revoked',
+		})
+
+		await this.config.logger?.write({
+			level: 'warn',
+			service: SERVICE_NAME,
+			event: 'device.revoked',
+			message: 'A device was revoked.',
+			metadata: {
+				deviceId,
+				deviceName: device.info.name,
+				applicationId: device.applicationId,
+			},
+		})
+	}
 }

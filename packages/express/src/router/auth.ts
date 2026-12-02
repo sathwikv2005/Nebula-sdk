@@ -7,39 +7,39 @@ import { asyncHandler } from '../utils/async-handler.js'
 import { NebulaExpressError } from '../errors/expressError.js'
 import { NebulaExpressErrorCode } from '../errors/errorCode.js'
 
-const authenticationLimiter = rateLimit({
-	windowMs: 60 * 1000,
-	limit: 5,
-	standardHeaders: 'draft-8',
-	legacyHeaders: false,
-	message: {
-		success: false,
-		error: {
-			code: 'TOO_MANY_REQUESTS',
-			message: 'Too many authentication attempts. Please try again later.',
-		},
-	},
-})
-
-const challengeLimiter = rateLimit({
-	windowMs: 60 * 1000,
-	limit: 10,
-	standardHeaders: 'draft-8',
-	legacyHeaders: false,
-	message: {
-		success: false,
-		error: {
-			code: 'TOO_MANY_REQUESTS',
-			message: 'Too many challenge requests. Please try again later.',
-		},
-	},
-})
-
 function validateDeviceId(deviceId: unknown): deviceId is string {
 	return typeof deviceId === 'string' && deviceId.length > 0 && deviceId.length <= 128
 }
 
 export function createAuthRouter(core: CoreNebula): Router {
+	const authenticationLimiter = rateLimit({
+		windowMs: 60 * 1000,
+		limit: 5,
+		standardHeaders: 'draft-8',
+		legacyHeaders: false,
+		message: {
+			success: false,
+			error: {
+				code: 'TOO_MANY_REQUESTS',
+				message: 'Too many authentication attempts. Please try again later.',
+			},
+		},
+	})
+
+	const challengeLimiter = rateLimit({
+		windowMs: 60 * 1000,
+		limit: 10,
+		standardHeaders: 'draft-8',
+		legacyHeaders: false,
+		message: {
+			success: false,
+			error: {
+				code: 'TOO_MANY_REQUESTS',
+				message: 'Too many challenge requests. Please try again later.',
+			},
+		},
+	})
+
 	const router = Router()
 
 	router.get(

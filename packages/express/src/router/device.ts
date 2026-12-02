@@ -59,5 +59,18 @@ export function createDeviceRouter(core: CoreNebula): Router {
 		}),
 	)
 
+	// Revoke a device
+	router.patch(
+		'/:id/revoke',
+		asyncHandler(async (req, res) => {
+			await core.device.revokeDevice(getParam(req.params.id))
+
+			res.json({
+				success: true,
+				message: 'Device revoked successfully',
+			})
+		}),
+	)
+
 	return router
 }

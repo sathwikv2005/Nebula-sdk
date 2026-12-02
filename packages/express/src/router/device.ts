@@ -72,5 +72,18 @@ export function createDeviceRouter(core: CoreNebula): Router {
 		}),
 	)
 
+	// Restore a device
+	router.patch(
+		'/:id/restore',
+		asyncHandler(async (req, res) => {
+			await core.device.restoreDevice(getParam(req.params.id))
+
+			res.json({
+				success: true,
+				message: 'Device revoked successfully',
+			})
+		}),
+	)
+
 	return router
 }

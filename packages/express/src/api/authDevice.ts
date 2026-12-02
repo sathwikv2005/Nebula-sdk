@@ -35,7 +35,9 @@ export function createAuthDeviceMiddleware(
 
 			const session: NebulaExpressSession = sessionData.session
 
-			req.nebula = { session, device: sessionData.device }
+			req.nebula ??= {}
+			req.nebula.session = session
+			req.nebula.device = sessionData.device
 
 			await logger?.write({
 				level: 'debug',

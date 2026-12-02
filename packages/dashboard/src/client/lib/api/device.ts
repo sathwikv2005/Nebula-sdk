@@ -50,3 +50,14 @@ export async function revokeDevice(deviceId: string): Promise<boolean> {
 	const result: ApiResponse<null> = await res.json()
 	return result.success
 }
+
+export async function restoreDevice(deviceId: string): Promise<boolean> {
+	const res = await nebulaRequest(`${ROUTE}/${encodeURIComponent(deviceId)}/restore`, {
+		method: 'PATCH',
+	})
+
+	if (!res?.ok) return false
+
+	const result: ApiResponse<null> = await res.json()
+	return result.success
+}

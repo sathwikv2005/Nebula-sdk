@@ -181,6 +181,65 @@
 	cursor: not-allowed;
 }
 
+.revokeButton {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 9px 14px;
+	border: 1px solid rgba(245, 158, 11, 0.3);
+	border-radius: 6px;
+	background: rgba(245, 158, 11, 0.08);
+	color: #f59e0b;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background 0.2s ease;
+}
+
+.revokeButton:hover:not(:disabled) {
+	background: rgba(245, 158, 11, 0.16);
+}
+
+.revokeButton:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 20px;
+	padding-top: 16px;
+	border-top: 1px solid var(--border-color);
+}
+
+.restoreButton {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 9px 14px;
+	border: 1px solid rgba(0, 255, 213, 0.3);
+	border-radius: 6px;
+	background: rgba(0, 255, 213, 0.08);
+	color: var(--accent-primary);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background 0.2s ease;
+}
+
+.restoreButton:hover:not(:disabled) {
+	background: rgba(0, 255, 213, 0.16);
+}
+
+.restoreButton:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
 @media (max-width: 600px) {
 	.expandedContent {
 		padding-left: 20px;

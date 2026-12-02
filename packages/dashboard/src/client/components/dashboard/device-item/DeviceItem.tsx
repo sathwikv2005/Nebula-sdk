@@ -3,12 +3,12 @@ import { RiArrowDownSLine } from 'react-icons/ri'
 import { FaComputer } from 'react-icons/fa6'
 import { FaMobileAlt } from 'react-icons/fa'
 import { IoIosGlobe } from 'react-icons/io'
-import { FiTrash2 } from 'react-icons/fi'
+import { FiTrash2, FiShieldOff, FiShield } from 'react-icons/fi'
 
 import type { Dispatch, SetStateAction } from 'react'
 import type { Device } from '../../../types/device'
 
-import { deleteDevice } from '../../../lib/api/device'
+import { revokeDevice, restoreDevice, deleteDevice } from '../../../lib/api/device'
 import { formatDate, getDeviceName } from '../../../utils/dashboard'
 
 import styles from './DeviceItem.module.css'
@@ -38,6 +38,8 @@ interface DeviceItemProps {
 export default function DeviceItem({ device, applicationName, setDevices }: DeviceItemProps) {
 	const [expanded, setExpanded] = useState(false)
 	const [deleting, setDeleting] = useState(false)
+	const [revoking, setRevoking] = useState(false)
+	const [restoring, setRestoring] = useState(false)
 
 	const handleDelete = async () => {
 		const confirmed = window.confirm(
@@ -61,6 +63,60 @@ export default function DeviceItem({ device, applicationName, setDevices }: Devi
 			window.alert('Something went wrong while deleting the device.')
 		} finally {
 			setDeleting(false)
+		}
+	}
+
+	const handleRevoke = async () => {
+		const confirmed = window.confirm(
+			`Are you sure you want to revoke this device (${getDeviceName(device)})? It will no longer be able to authenticate.`,
+		)
+
+		if (!confirmed) return
+
+		setRevoking(true)
+
+		try {
+			const success = await revokeDevice(device.id)
+
+			if (success) {
+				setDevices((prev) =>
+					prev.map((item) => (item.id === device.id ? { ...item, status: 'revoked' } : item)),
+				)
+			} else {
+				window.alert('Failed to revoke device. Please try again.')
+			}
+		} catch (error) {
+			console.error(error)
+			window.alert('Something went wrong while revoking the device.')
+		} finally {
+			setRevoking(false)
+		}
+	}
+
+	const handleRestore = async () => {
+		const confirmed = window.confirm(
+			`Are you sure you want to restore this device (${getDeviceName(device)})? It will be allowed to authenticate again.`,
+		)
+
+		if (!confirmed) return
+
+		setRestoring(true)
+
+		try {
+			const success = await restoreDevice(device.id)
+
+			if (success) {
+				setDevices((prev) =>
+					prev.map((item) => (item.id === device.id ? { ...item, status: 'active' } : item)),
+				)
+			} else {
+				window.alert('Failed to restore device. Please try again.')
+			}
+		} catch (error) {
+			console.error(error)
+			window.alert('Something went wrong while restoring the device.')
+		} finally {
+			setRestoring(false)
 		}
 	}
 
@@ -150,11 +206,33 @@ export default function DeviceItem({ device, applicationName, setDevices }: Devi
 					</div>
 
 					<div className={styles.actions}>
+						{device.status === 'active' ? (
+							<button
+								type="button"
+								className={styles.revokeButton}
+								onClick={handleRevoke}
+								disabled={revoking || deleting || restoring}
+							>
+								<FiShieldOff />
+								{revoking ? 'Revoking...' : 'Revoke Device'}
+							</button>
+						) : (
+							<button
+								type="button"
+								className={styles.restoreButton}
+								onClick={handleRestore}
+								disabled={restoring || deleting || revoking}
+							>
+								<FiShield />
+								{restoring ? 'Restoring...' : 'Restore Device'}
+							</button>
+						)}
+
 						<button
 							type="button"
 							className={styles.deleteButton}
 							onClick={handleDelete}
-							disabled={deleting}
+							disabled={deleting || revoking || restoring}
 						>
 							<FiTrash2 />
 							{deleting ? 'Deleting...' : 'Delete Device'}

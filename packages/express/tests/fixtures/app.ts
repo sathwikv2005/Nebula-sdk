@@ -1,6 +1,8 @@
 import express, { type Express } from 'express'
 import request from 'supertest'
 
+import type {} from '../../src/types/express.js'
+
 export function createTestApp(): Express {
 	const app = express()
 

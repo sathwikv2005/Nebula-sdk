@@ -145,6 +145,10 @@ importers:
         version: 5.1.2(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
 
   packages/react-native:
+    dependencies:
+      '@babel/runtime':
+        specifier: ^7.29.17
+        version: 7.29.17
     devDependencies:
       '@react-native/babel-preset':
         specifier: 0.88.0

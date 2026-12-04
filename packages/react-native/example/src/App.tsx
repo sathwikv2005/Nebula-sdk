@@ -1,20 +1,16 @@
-import { Text, View, StyleSheet } from 'react-native'
-import { multiply } from '@nebula-sdk/react-native'
-
-const result = multiply(3, 7)
+import { Text, View } from 'react-native'
 
 export default function App() {
 	return (
-		<View style={styles.container}>
-			<Text>Result: {result}</Text>
+		<View
+			style={{
+				flex: 1,
+				alignItems: 'center',
+				justifyContent: 'center',
+				backgroundColor: '#000000',
+			}}
+		>
+			<Text style={{ color: '#ffffff', fontSize: 24 }}>Hello!!!!</Text>
 		</View>
 	)
 }
-
-const styles = StyleSheet.create({
-	container: {
-		flex: 1,
-		alignItems: 'center',
-		justifyContent: 'center',
-	},
-})

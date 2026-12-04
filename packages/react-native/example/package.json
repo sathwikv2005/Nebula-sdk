@@ -3,11 +3,23 @@
 	"version": "0.0.1",
 	"private": true,
 	"scripts": {
-		"android": "react-native run-android",
+		"android": "react-native run-android --active-arch-only",
 		"ios": "react-native run-ios",
 		"start": "react-native start",
-		"build:android": "react-native build-android --extra-params \"--no-daemon --console=plain -PreactNativeArchitectures=arm64-v8a\"",
-		"build:ios": "react-native build-ios --mode Debug"
+		"start:clean": "react-native start --reset-cache",
+		"build:android": "react-native build-android --active-arch-only",
+		"build:ios": "react-native build-ios --mode Debug",
+		"devices": "adb devices",
+		"connect": "adb reverse tcp:8081 tcp:8081",
+		"logs": "adb logcat -s ReactNativeJS ReactNative AndroidRuntime",
+		"logs:clear": "adb logcat -c",
+		"restart:android": "adb shell am force-stop reactnative.example && adb shell am start -n reactnative.example/.MainActivity",
+		"stop:android": "adb shell am force-stop reactnative.example",
+		"uninstall:android": "adb uninstall reactnative.example",
+		"clean:android": "cd android && gradlew.bat clean",
+		"codegen": "react-native codegen --platform android",
+		"config": "react-native config",
+		"doctor": "react-native doctor"
 	},
 	"dependencies": {
 		"@nebula-sdk/react-native": "workspace:*",

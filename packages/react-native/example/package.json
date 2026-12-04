@@ -1,0 +1,48 @@
+{
+	"name": "react-native-example",
+	"version": "0.0.1",
+	"private": true,
+	"scripts": {
+		"android": "react-native run-android --active-arch-only",
+		"ios": "react-native run-ios",
+		"start": "react-native start",
+		"start:clean": "react-native start --reset-cache",
+		"build:android": "react-native build-android --active-arch-only",
+		"build:ios": "react-native build-ios --mode Debug",
+		"devices": "adb devices",
+		"connect": "adb reverse tcp:8081 tcp:8081",
+		"logs": "adb logcat -s ReactNativeJS ReactNative AndroidRuntime",
+		"logs:clear": "adb logcat -c",
+		"restart:android": "adb shell am force-stop reactnative.example && adb shell am start -n reactnative.example/.MainActivity",
+		"stop:android": "adb shell am force-stop reactnative.example",
+		"uninstall:android": "adb uninstall reactnative.example",
+		"clean:android": "cd android && gradlew.bat clean",
+		"codegen": "react-native codegen --platform android",
+		"config": "react-native config",
+		"doctor": "react-native doctor"
+	},
+	"dependencies": {
+		"@nebula-sdk/react-native": "workspace:*",
+		"react": "19.3.0",
+		"react-native": "0.88.0"
+	},
+	"devDependencies": {
+		"@babel/core": "^7.25.2",
+		"@babel/preset-env": "^7.25.3",
+		"@babel/runtime": "^7.25.0",
+		"@react-native-community/cli": "20.2.0",
+		"@react-native-community/cli-platform-android": "20.2.0",
+		"@react-native-community/cli-platform-ios": "20.2.0",
+		"@react-native/babel-preset": "0.88.0",
+		"@react-native/codegen": "0.88.0",
+		"@react-native/gradle-plugin": "0.88.0",
+		"@react-native/metro-config": "0.88.0",
+		"@react-native/typescript-config": "0.88.0",
+		"@types/react": "^19.2.0",
+		"react-native-builder-bob": "^0.43.2",
+		"react-native-monorepo-config": "^0.4.0"
+	},
+	"engines": {
+		"node": ">= 22.11.0"
+	}
+}

@@ -1,6 +1,7 @@
 packages:
   - 'packages/*'
   - 'examples/*'
+  - 'packages/react-native/example'
 allowBuilds:
   esbuild: true
   mongodb-memory-server: false

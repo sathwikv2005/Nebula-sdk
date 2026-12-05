@@ -1,0 +1,25 @@
+import keyManager from '../NativeNebula'
+
+export function generateKey(alias: string): Promise<string> {
+	return keyManager.generateKey(alias)
+}
+
+export function getPublicKey(alias: string): Promise<string | null> {
+	return keyManager.getPublicKey(alias)
+}
+
+export function sign(alias: string, message: string): Promise<string> {
+	return keyManager.sign(alias, message)
+}
+
+export function keyExists(alias: string): Promise<boolean> {
+	return keyManager.hasKey(alias)
+}
+
+export function deleteKey(alias: string): Promise<boolean> {
+	return keyManager.deleteKey(alias)
+}
+
+export function isHardwareBacked(alias: string): Promise<boolean> {
+	return keyManager.isHardwareBacked(alias)
+}

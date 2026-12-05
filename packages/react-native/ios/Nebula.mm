@@ -1,20 +1,148 @@
 #import "Nebula.h"
+#import "crypto/KeyManager.h"
 
-@implementation Nebula
-
-- (NSNumber *)multiply:(double)a b:(double)b {
-  return @(a * b);
+@implementation Nebula {
+    KeyManager *_keyManager;
+    dispatch_queue_t _queue;
 }
+
+- (instancetype)init
+{
+    self = [super init];
+
+    if (self) {
+        _keyManager = [[KeyManager alloc] init];
+
+        _queue = dispatch_queue_create(
+            "com.nebulasdk.crypto",
+            DISPATCH_QUEUE_SERIAL
+        );
+    }
+
+    return self;
+}
+
+#pragma mark - Execution helper
+
+- (void)execute:(RCTPromiseResolveBlock)resolve
+         reject:(RCTPromiseRejectBlock)reject
+      errorCode:(NSString *)errorCode
+      operation:(id (^)(NSError **error))operation
+{
+    dispatch_async(_queue, ^{
+        NSError *error = nil;
+
+        id result = operation(&error);
+
+        if (error) {
+            reject(
+                errorCode,
+                error.localizedDescription,
+                error
+            );
+
+            return;
+        }
+
+        resolve(result ?: [NSNull null]);
+    });
+}
+
+#pragma mark - Native methods
+
+- (void)generateKey:(NSString *)alias
+            resolve:(RCTPromiseResolveBlock)resolve
+             reject:(RCTPromiseRejectBlock)reject
+{
+    [self execute:resolve
+           reject:reject
+        errorCode:@"KEY_GENERATION_FAILED"
+        operation:^id(NSError **error) {
+            return [self->_keyManager generateKey:alias
+                                            error:error];
+        }];
+}
+
+- (void)getPublicKey:(NSString *)alias
+             resolve:(RCTPromiseResolveBlock)resolve
+              reject:(RCTPromiseRejectBlock)reject
+{
+    [self execute:resolve
+           reject:reject
+        errorCode:@"PUBLIC_KEY_RETRIEVAL_FAILED"
+        operation:^id(NSError **error) {
+            return [self->_keyManager getPublicKey:alias
+                                             error:error];
+        }];
+}
+
+- (void)sign:(NSString *)alias
+        data:(NSString *)data
+     resolve:(RCTPromiseResolveBlock)resolve
+      reject:(RCTPromiseRejectBlock)reject
+{
+    [self execute:resolve
+           reject:reject
+        errorCode:@"SIGNING_FAILED"
+        operation:^id(NSError **error) {
+            return [self->_keyManager sign:alias
+                                     data:data
+                                    error:error];
+        }];
+}
+
+- (void)deleteKey:(NSString *)alias
+          resolve:(RCTPromiseResolveBlock)resolve
+           reject:(RCTPromiseRejectBlock)reject
+{
+    [self execute:resolve
+           reject:reject
+        errorCode:@"KEY_DELETION_FAILED"
+        operation:^id(NSError **error) {
+            return @([self->_keyManager deleteKey:alias
+                                             error:error]);
+        }];
+}
+
+- (void)hasKey:(NSString *)alias
+       resolve:(RCTPromiseResolveBlock)resolve
+        reject:(RCTPromiseRejectBlock)reject
+{
+    [self execute:resolve
+           reject:reject
+        errorCode:@"KEY_LOOKUP_FAILED"
+        operation:^id(NSError **error) {
+            return @([self->_keyManager hasKey:alias
+                                          error:error]);
+        }];
+}
+
+- (void)isHardwareBacked:(NSString *)alias
+                 resolve:(RCTPromiseResolveBlock)resolve
+                  reject:(RCTPromiseRejectBlock)reject
+{
+    [self execute:resolve
+           reject:reject
+        errorCode:@"KEY_INSPECTION_FAILED"
+        operation:^id(NSError **error) {
+            return @([self->_keyManager isHardwareBacked:alias
+                                                    error:error]);
+        }];
+}
+
+#pragma mark - React Native
 
 - (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:
     (const facebook::react::ObjCTurboModule::InitParams &)params
 {
-  return std::make_shared<facebook::react::NativeNebulaSpecJSI>(params);
+    return std::make_shared<
+        facebook::react::NativeNebulaSpecJSI
+    >(params);
 }
 
 + (NSString *)moduleName
 {
-  return @"Nebula";
+    return @"Nebula";
 }
 
 @end

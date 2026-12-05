@@ -3,6 +3,7 @@ package com.nebulasdk
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.nebulasdk.crypto.KeyManager
+import com.nebulasdk.storage.StorageManager
 
 import java.util.concurrent.Executors
 
@@ -10,6 +11,10 @@ class NebulaModule(reactContext: ReactApplicationContext) :
     NativeNebulaSpec(reactContext) {
 
     private val keyManager by lazy { KeyManager() }
+
+    private val storageManager by lazy {
+        StorageManager(reactContext)
+    }
 
     private val executor = Executors.newSingleThreadExecutor()
 
@@ -30,6 +35,8 @@ class NebulaModule(reactContext: ReactApplicationContext) :
             promise.reject(errorCode, error)
         }
     }
+
+    // Cryptographic operations
 
     override fun generateKey(alias: String, promise: Promise) {
         execute(promise, "KEY_GENERATION_FAILED") {
@@ -64,6 +71,48 @@ class NebulaModule(reactContext: ReactApplicationContext) :
     override fun isHardwareBacked(alias: String, promise: Promise) {
         execute(promise, "KEY_INSPECTION_FAILED") {
             keyManager.isHardwareBacked(alias)
+        }
+    }
+
+    // Storage operations
+
+    override fun setItem(
+        key: String,
+        value: String,
+        promise: Promise
+    ) {
+        execute(promise, "STORAGE_WRITE_FAILED") {
+            if (!storageManager.setItem(key, value)) {
+                throw IllegalStateException(
+                    "Failed to write storage item."
+                )
+            }
+
+            null
+        }
+    }
+
+    override fun getItem(key: String, promise: Promise) {
+        execute(promise, "STORAGE_READ_FAILED") {
+            storageManager.getItem(key)
+        }
+    }
+
+    override fun removeItem(key: String, promise: Promise) {
+        execute(promise, "STORAGE_REMOVAL_FAILED") {
+            if (!storageManager.removeItem(key)) {
+                throw IllegalStateException(
+                    "Failed to remove storage item."
+                )
+            }
+
+            null
+        }
+    }
+
+    override fun hasItem(key: String, promise: Promise) {
+        execute(promise, "STORAGE_LOOKUP_FAILED") {
+            storageManager.hasItem(key)
         }
     }
 

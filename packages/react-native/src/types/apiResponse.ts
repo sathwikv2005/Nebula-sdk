@@ -1,9 +1,11 @@
+import type { Session } from './session'
+
 export interface ApiResponse<T> {
 	success: boolean
 	data?: T
 	message?: string
 	challenge?: string
-	token?: string
+	session?: Session
 	error?: {
 		code: string
 		message: string

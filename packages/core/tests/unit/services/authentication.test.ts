@@ -131,10 +131,14 @@ describe('AuthenticationService', () => {
 		it('should authenticate a device and create a session', async () => {
 			setupValidChallenge()
 
-			const token = await service.verifyChallenge(device.id, challenge, signature)
+			const session = await service.verifyChallenge(device.id, challenge, signature)
 
-			expect(token).toEqual(expect.any(String))
-			expect(token.length).toBeGreaterThan(0)
+			expect(session).toEqual({
+				token: expect.any(String),
+				expiresAt: NOW + 900_000,
+			})
+
+			expect(session.token.length).toBeGreaterThan(0)
 
 			expect(storage.getDevice).toHaveBeenCalledWith(device.id)
 			expect(storage.getChallenge).toHaveBeenCalledWith(device.id)
@@ -143,7 +147,9 @@ describe('AuthenticationService', () => {
 
 			expect(verifySignatureMock).toHaveBeenCalledWith(device.publicKey, challenge, signature)
 
-			expect(storage.updateDevice).toHaveBeenCalledWith(device.id, { lastAuthenticatedAt: NOW })
+			expect(storage.updateDevice).toHaveBeenCalledWith(device.id, {
+				lastAuthenticatedAt: NOW,
+			})
 
 			expect(storage.addSession).toHaveBeenCalledOnce()
 
@@ -153,14 +159,18 @@ describe('AuthenticationService', () => {
 				expect.objectContaining({
 					deviceId: device.id,
 					applicationId: device.applicationId,
-					tokenHash: hashSessionToken(token),
+					tokenHash: hashSessionToken(session.token),
 					createdAt: NOW,
 					expiresAt: NOW + 900_000,
 				}),
 			)
 
+			// The returned expiration must match the persisted expiration.
+			expect(session.expiresAt).toBe(savedSession.expiresAt)
+
 			// The raw session token must never be persisted.
-			expect(savedSession.tokenHash).not.toBe(token)
+			expect(savedSession.tokenHash).not.toBe(session.token)
+			expect(savedSession).not.toHaveProperty('token')
 		})
 
 		it('should reject a non-existent device', async () => {

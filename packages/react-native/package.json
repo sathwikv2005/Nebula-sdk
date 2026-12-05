@@ -38,7 +38,7 @@
 	],
 	"scripts": {
 		"build": "bob build",
-		"example": "pnpm --filter react-native-example",
+		"example": "pnpm --filter nebula-example",
 		"clean": "del-cli android/build example/android/build example/android/app/build example/ios/build lib",
 		"typecheck": "tsc --noEmit"
 	},
@@ -92,11 +92,11 @@
 		]
 	},
 	"codegenConfig": {
-		"name": "ReactNativeSpec",
+		"name": "NebulaSpec",
 		"type": "modules",
 		"jsSrcsDir": "src",
 		"android": {
-			"javaPackageName": "com.reactnative"
+			"javaPackageName": "com.nebulasdk"
 		}
 	},
 	"create-react-native-library": {

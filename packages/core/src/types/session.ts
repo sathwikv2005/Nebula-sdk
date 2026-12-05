@@ -15,3 +15,8 @@ export interface SessionWithDevice {
 	session: PublicSession
 	device?: Device
 }
+
+export interface SessionToken {
+	token: string
+	expiresAt: number
+}

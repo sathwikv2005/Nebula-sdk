@@ -1,8 +1,10 @@
 #import "Nebula.h"
 #import "crypto/KeyManager.h"
+#import "storage/StorageManager.h"
 
 @implementation Nebula {
     KeyManager *_keyManager;
+    StorageManager *_storageManager;
     dispatch_queue_t _queue;
 }
 
@@ -12,9 +14,10 @@
 
     if (self) {
         _keyManager = [[KeyManager alloc] init];
+        _storageManager = [[StorageManager alloc] init];
 
         _queue = dispatch_queue_create(
-            "com.nebulasdk.crypto",
+            "com.nebulasdk.operations",
             DISPATCH_QUEUE_SERIAL
         );
     }
@@ -48,7 +51,7 @@
     });
 }
 
-#pragma mark - Native methods
+#pragma mark - Cryptographic operations
 
 - (void)generateKey:(NSString *)alias
             resolve:(RCTPromiseResolveBlock)resolve
@@ -127,6 +130,61 @@
         operation:^id(NSError **error) {
             return @([self->_keyManager isHardwareBacked:alias
                                                     error:error]);
+        }];
+}
+
+#pragma mark - Storage operations
+
+- (void)setItem:(NSString *)key
+          value:(NSString *)value
+        resolve:(RCTPromiseResolveBlock)resolve
+         reject:(RCTPromiseRejectBlock)reject
+{
+    [self execute:resolve
+           reject:reject
+        errorCode:@"STORAGE_WRITE_FAILED"
+        operation:^id(NSError **error) {
+            [self->_storageManager setItem:key value:value];
+
+            return nil;
+        }];
+}
+
+- (void)getItem:(NSString *)key
+        resolve:(RCTPromiseResolveBlock)resolve
+         reject:(RCTPromiseRejectBlock)reject
+{
+    [self execute:resolve
+           reject:reject
+        errorCode:@"STORAGE_READ_FAILED"
+        operation:^id(NSError **error) {
+            return [self->_storageManager getItem:key];
+        }];
+}
+
+- (void)removeItem:(NSString *)key
+           resolve:(RCTPromiseResolveBlock)resolve
+            reject:(RCTPromiseRejectBlock)reject
+{
+    [self execute:resolve
+           reject:reject
+        errorCode:@"STORAGE_REMOVAL_FAILED"
+        operation:^id(NSError **error) {
+            [self->_storageManager removeItem:key];
+
+            return nil;
+        }];
+}
+
+- (void)hasItem:(NSString *)key
+        resolve:(RCTPromiseResolveBlock)resolve
+         reject:(RCTPromiseRejectBlock)reject
+{
+    [self execute:resolve
+           reject:reject
+        errorCode:@"STORAGE_LOOKUP_FAILED"
+        operation:^id(NSError **error) {
+            return @([self->_storageManager hasItem:key]);
         }];
 }
 

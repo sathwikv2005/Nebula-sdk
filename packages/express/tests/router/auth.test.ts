@@ -11,7 +11,10 @@ import { expectErrorResponse } from '../fixtures/assertions.js'
 const DEVICE_ID = 'device-123'
 const CHALLENGE = 'test-challenge'
 const SIGNATURE = 'test-signature'
-const TOKEN = 'test-session-token'
+const SESSION = {
+	token: 'test-session-token',
+	expiresAt: 1_700_000_900_000,
+}
 const ROUTE_PREFIX = '/_nebula/auth'
 
 describe('Auth router', () => {
@@ -25,7 +28,7 @@ describe('Auth router', () => {
 		verifyChallenge.mockReset()
 
 		generateChallenge.mockResolvedValue(CHALLENGE)
-		verifyChallenge.mockResolvedValue(TOKEN)
+		verifyChallenge.mockResolvedValue(SESSION)
 
 		const core = {
 			authentication: {
@@ -108,7 +111,7 @@ describe('Auth router', () => {
 	})
 
 	describe('POST /verify/:deviceId', () => {
-		it('should verify a challenge and return a session token', async () => {
+		it('should verify a challenge and return a session', async () => {
 			const response = await client.post(`${ROUTE_PREFIX}/verify/${DEVICE_ID}`).send({
 				challenge: CHALLENGE,
 				signature: SIGNATURE,
@@ -117,7 +120,7 @@ describe('Auth router', () => {
 			expect(response.status).toBe(200)
 			expect(response.body).toEqual({
 				success: true,
-				token: TOKEN,
+				session: SESSION,
 			})
 
 			expect(verifyChallenge).toHaveBeenCalledExactlyOnceWith(DEVICE_ID, CHALLENGE, SIGNATURE)

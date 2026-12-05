@@ -16,7 +16,7 @@ export type {
 
 export type { Challenge } from './types/challenge.js'
 
-export type { Session, SessionWithDevice } from './types/session.js'
+export type { Session, SessionWithDevice, SessionToken } from './types/session.js'
 
 export type { StorageAdapter } from './storage/adapter.ts'
 export type * from './logger/logger.js'

@@ -1,10 +1,14 @@
 import { useState } from 'react'
 import { View, Text, Button, ScrollView, StyleSheet } from 'react-native'
 
-import { keyManager } from '@nebula-sdk/react-native'
+import { Nebula } from '@nebula-sdk/react-native'
 
-const ALIAS = 'test-device'
+const DOMAIN = 'https://nebula.example.com'
 const CHALLENGE = 'nebula-test-challenge'
+
+const nebula = new Nebula({
+	domain: DOMAIN,
+})
 
 export default function App() {
 	const [output, setOutput] = useState('')
@@ -18,7 +22,7 @@ export default function App() {
 
 			setOutput(JSON.stringify(result, null, 2))
 		} catch (error) {
-			setOutput(String(error))
+			setOutput(error instanceof Error ? `${error.name}: ${error.message}` : String(error))
 		} finally {
 			setBusy(false)
 		}
@@ -26,44 +30,14 @@ export default function App() {
 
 	return (
 		<View style={styles.container}>
-			<Text style={styles.title}>Nebula Key Manager</Text>
+			<Text style={styles.title}>Nebula SDK</Text>
+			<Text style={styles.domain}>{DOMAIN}</Text>
 
 			<View style={styles.actions}>
 				<Button
-					title="Generate Key"
-					disabled={busy}
-					onPress={() => execute(() => keyManager.generateKey(ALIAS))}
-				/>
-
-				<Button
-					title="Get Public Key"
-					disabled={busy}
-					onPress={() => execute(() => keyManager.getPublicKey(ALIAS))}
-				/>
-
-				<Button
 					title="Sign Challenge"
 					disabled={busy}
-					onPress={() => execute(() => keyManager.sign(ALIAS, CHALLENGE))}
-				/>
-
-				<Button
-					title="Check Key"
-					disabled={busy}
-					onPress={() => execute(() => keyManager.hasKey(ALIAS))}
-				/>
-
-				<Button
-					title="Check Hardware Backing"
-					disabled={busy}
-					onPress={() => execute(() => keyManager.isHardwareBacked(ALIAS))}
-				/>
-
-				<Button
-					title="Delete Key"
-					color="#ff5263"
-					disabled={busy}
-					onPress={() => execute(() => keyManager.deleteKey(ALIAS))}
+					onPress={() => execute(() => nebula.sign(CHALLENGE))}
 				/>
 			</View>
 
@@ -87,6 +61,11 @@ const styles = StyleSheet.create({
 		color: '#00ffd5',
 		fontSize: 24,
 		fontWeight: 'bold',
+		marginBottom: 8,
+	},
+	domain: {
+		color: '#a0a0a0',
+		fontSize: 14,
 		marginBottom: 24,
 	},
 	actions: {

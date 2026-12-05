@@ -1,8 +1,39 @@
-node_modules
-dist
-coverage
-.turbo
-.pnpm-store
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+# Lockfiles
 pnpm-lock.yaml
 package-lock.json
 yarn.lock
+Podfile.lock
+Gemfile.lock
+
+# React Native - Bob build output
+packages/react-native/lib/
+
+# Android
+**/android/**/build/
+**/android/**/.gradle/
+**/android/**/.cxx/
+**/android/**/.kotlin/
+**/android/local.properties
+
+# iOS
+**/ios/build/
+**/ios/Pods/
+**/ios/DerivedData/
+**/ios/**/xcuserdata/
+
+# Ruby
+**/.bundle/
+**/vendor/bundle/
+
+# Metro
+**/.metro-health-check*

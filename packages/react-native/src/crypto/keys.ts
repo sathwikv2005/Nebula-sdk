@@ -1,24 +1,24 @@
-import keyManager from '../NativeNebula'
+import NativeNebula from '../NativeNebula'
 import { getOrigin } from '../util/url'
 
 export function generateKey(alias: string): Promise<string> {
-	return keyManager.generateKey(alias)
+	return NativeNebula.generateKey(alias)
 }
 
 export function getPublicKey(alias: string): Promise<string | null> {
-	return keyManager.getPublicKey(alias)
+	return NativeNebula.getPublicKey(alias)
 }
 
 export function sign(alias: string, message: string): Promise<string> {
-	return keyManager.sign(alias, message)
+	return NativeNebula.sign(alias, message)
 }
 
 export function keyExists(alias: string): Promise<boolean> {
-	return keyManager.hasKey(alias)
+	return NativeNebula.hasKey(alias)
 }
 
 export function deleteKey(alias: string): Promise<boolean> {
-	return keyManager.deleteKey(alias)
+	return NativeNebula.deleteKey(alias)
 }
 
 export async function isHardwareBacked(alias: string): Promise<boolean> {

@@ -1,5 +1,6 @@
 import { getKeyAlias, sign } from './crypto/keys'
 import { ConfigurationError } from './errors/configuration'
+import { SessionStorage } from './storage/session'
 import type { NebulaReactNativeConfig, NebulaReactNativeOptions } from './types/config'
 
 const DEFAULT_CONFIG: NebulaReactNativeConfig = {
@@ -9,6 +10,7 @@ const DEFAULT_CONFIG: NebulaReactNativeConfig = {
 
 export class Nebula {
 	private readonly config: NebulaReactNativeConfig
+	private readonly sessions = new SessionStorage()
 
 	constructor(options: NebulaReactNativeOptions = {}) {
 		this.config = {

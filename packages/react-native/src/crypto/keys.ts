@@ -1,4 +1,5 @@
 import keyManager from '../NativeNebula'
+import { getOrigin } from '../util/url'
 
 export function generateKey(alias: string): Promise<string> {
 	return keyManager.generateKey(alias)
@@ -22,4 +23,8 @@ export function deleteKey(alias: string): Promise<boolean> {
 
 export function isHardwareBacked(alias: string): Promise<boolean> {
 	return keyManager.isHardwareBacked(alias)
+}
+
+export function getKeyAlias(url: string): string {
+	return `domain:${getOrigin(url)}`
 }

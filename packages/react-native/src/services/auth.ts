@@ -131,7 +131,7 @@ export async function forceLogin(
 		fetchOptions,
 	)
 
-	sessions.set(url, session)
+	sessions.set(domain, session)
 
 	return session.token
 }
@@ -142,7 +142,7 @@ export async function login(
 	basePath: string,
 	fetchOptions?: RequestInit,
 ): Promise<string> {
-	const cached = sessions.get(url)
+	const cached = sessions.get(getOrigin(url))
 	if (cached !== null) return cached.token
 
 	return forceLogin(sessions, url, basePath, fetchOptions)

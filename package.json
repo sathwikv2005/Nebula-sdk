@@ -10,7 +10,9 @@
 		"lint": "pnpm -r lint",
 		"test": "pnpm -r test",
 		"format": "prettier --write .",
-		"format:check": "prettier --check ."
+		"format:check": "prettier --check .",
+		"rn": "pnpm --filter nebula-example run",
+		"rn:build": "pnpm --filter @nebula-sdk/react-native run build"
 	},
 	"devDependencies": {
 		"prettier": "^3.10.1",

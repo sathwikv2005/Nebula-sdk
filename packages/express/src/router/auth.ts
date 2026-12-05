@@ -93,11 +93,11 @@ export function createAuthRouter(core: CoreNebula): Router {
 				)
 			}
 
-			const token = await core.authentication.verifyChallenge(deviceId, challenge, signature)
+			const session = await core.authentication.verifyChallenge(deviceId, challenge, signature)
 
 			res.status(200).json({
 				success: true,
-				token,
+				session,
 			})
 		}),
 	)

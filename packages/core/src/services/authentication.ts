@@ -12,7 +12,7 @@ import { verifySignature } from '../crypto/keys.js'
 
 import type { Challenge } from '../types/challenge.js'
 import type { NebulaConfig } from '../types/config.js'
-import type { Session } from '../types/session.js'
+import type { Session, SessionToken } from '../types/session.js'
 
 import { AuthenticationError } from '../errors/authentication.js'
 
@@ -26,7 +26,7 @@ export class AuthenticationService {
 		applicationId: string,
 		createdAt: number,
 		ttl: number,
-	): Promise<string> {
+	): Promise<SessionToken> {
 		const device = await this.config.storage.getDevice(deviceId)
 
 		if (!device || device.status !== 'active' || device.applicationId !== applicationId) {
@@ -67,7 +67,7 @@ export class AuthenticationService {
 			},
 		})
 
-		return token
+		return { token, expiresAt: toSave.expiresAt }
 	}
 
 	async generateChallenge(deviceId: string): Promise<string> {
@@ -107,7 +107,11 @@ export class AuthenticationService {
 		return challenge
 	}
 
-	async verifyChallenge(deviceId: string, challenge: string, signature: string): Promise<string> {
+	async verifyChallenge(
+		deviceId: string,
+		challenge: string,
+		signature: string,
+	): Promise<SessionToken> {
 		const device = await this.config.storage.getDevice(deviceId)
 
 		if (!device || device.status !== 'active') {

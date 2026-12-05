@@ -1,4 +1,4 @@
-import { getKeyAlias, getPublicKey, isHardwareBacked, sign } from './crypto/keys'
+import { getKeyAlias, getPublicKey, isHardwareBacked, keyExists, sign } from './crypto/keys'
 import { ConfigurationError } from './errors/configuration'
 import { forceLogin, login } from './services/auth'
 import { SessionStorage } from './storage/session'
@@ -26,6 +26,18 @@ export class Nebula {
 		) {
 			throw new ConfigurationError('Invalid Nebula base path.')
 		}
+	}
+
+	/**
+	 * Checks whether a device identity key exists locally
+	 * for the specified server.
+	 *
+	 * This does not indicate whether the device is enrolled.
+	 *
+	 * @returns True if the key exists, otherwise false.
+	 */
+	keyExists(domain: string): Promise<boolean> {
+		return keyExists(getKeyAlias(domain))
 	}
 
 	/**

@@ -1,6 +1,7 @@
 import { getKeyAlias, getPublicKey, isHardwareBacked, keyExists, sign } from './crypto/keys'
 import { ConfigurationError } from './errors/configuration'
 import { forceLogin, login } from './services/auth'
+import { NebulaFetch } from './services/fetch'
 import { SessionStorage } from './storage/session'
 import type { NebulaReactNativeConfig, NebulaReactNativeOptions } from './types/config'
 
@@ -85,5 +86,14 @@ export class Nebula {
 	 */
 	forceLogin(url: string, fetchOptions?: RequestInit): Promise<string> {
 		return forceLogin(this.sessions, url, this.config.basePath, fetchOptions)
+	}
+
+	/**
+	 * Makes a request to a nebula device protected endpoint.
+	 * Automatically manages the authentication of the device
+	 * @returns HTTP response.
+	 */
+	fetch(url: string, fetchOptions?: RequestInit): Promise<Response> {
+		return NebulaFetch(this.sessions, this.config.basePath, url, fetchOptions)
 	}
 }

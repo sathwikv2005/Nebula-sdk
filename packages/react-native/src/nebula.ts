@@ -1,4 +1,4 @@
-import { getKeyAlias, sign } from './crypto/keys'
+import { getKeyAlias, getPublicKey, isHardwareBacked, sign } from './crypto/keys'
 import { ConfigurationError } from './errors/configuration'
 import { forceLogin, login } from './services/auth'
 import { SessionStorage } from './storage/session'
@@ -26,6 +26,25 @@ export class Nebula {
 		) {
 			throw new ConfigurationError('Invalid Nebula base path.')
 		}
+	}
+
+	/**
+	 * Retrieves the device's public key associated with the specified server.
+	 * @returns The Base64-encoded DER public key, or null if no key exists.
+	 */
+	getPublicKey(domain: string): Promise<string | null> {
+		return getPublicKey(getKeyAlias(domain))
+	}
+
+	/**
+	 * Checks whether the device identity key associated with the
+	 * specified server is backed by secure hardware.
+	 *
+	 * @returns True if the key is hardware-backed, or false if
+	 * the key does not exist or is software-backed.
+	 */
+	isHardwareBacked(domain: string): Promise<boolean> {
+		return isHardwareBacked(getKeyAlias(domain))
 	}
 
 	/**

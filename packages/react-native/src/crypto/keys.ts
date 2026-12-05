@@ -21,8 +21,11 @@ export function deleteKey(alias: string): Promise<boolean> {
 	return keyManager.deleteKey(alias)
 }
 
-export function isHardwareBacked(alias: string): Promise<boolean> {
-	return keyManager.isHardwareBacked(alias)
+export async function isHardwareBacked(alias: string): Promise<boolean> {
+	if (!(await keyExists(alias))) {
+		return false
+	}
+	return NativeNebula.isHardwareBacked(alias)
 }
 
 export function getKeyAlias(url: string): string {

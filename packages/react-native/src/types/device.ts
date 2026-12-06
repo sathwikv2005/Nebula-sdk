@@ -1,7 +1,6 @@
 export interface DeviceCredentials {
 	server: string
 	deviceId: string
-	applicationId: string
 	keyAlias: string
 	enrolledAt: number
 }

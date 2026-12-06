@@ -29,6 +29,31 @@ function getDeviceIcon(platform: string | undefined) {
 	}
 }
 
+const STANDARD_DEVICE_FIELDS = new Set(['name', 'platform', 'os', 'osVersion', 'appVersion'])
+
+function formatInfoKey(key: string): string {
+	return key
+		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+		.replace(/[_-]+/g, ' ')
+		.replace(/^./, (char) => char.toUpperCase())
+}
+
+function formatInfoValue(value: unknown): string {
+	if (value === null || value === undefined) {
+		return 'Not specified'
+	}
+
+	if (typeof value === 'boolean') {
+		return value ? 'Yes' : 'No'
+	}
+
+	if (typeof value === 'object') {
+		return JSON.stringify(value, null, 2)
+	}
+
+	return String(value)
+}
+
 interface DeviceItemProps {
 	device: Device
 	applicationName: string
@@ -40,6 +65,11 @@ export default function DeviceItem({ device, applicationName, setDevices }: Devi
 	const [deleting, setDeleting] = useState(false)
 	const [revoking, setRevoking] = useState(false)
 	const [restoring, setRestoring] = useState(false)
+	const [infoExpanded, setInfoExpanded] = useState(false)
+
+	const additionalInfo = Object.entries(device.info).filter(
+		([key]) => !STANDARD_DEVICE_FIELDS.has(key),
+	)
 
 	const handleDelete = async () => {
 		const confirmed = window.confirm(
@@ -204,6 +234,50 @@ export default function DeviceItem({ device, applicationName, setDevices }: Devi
 							<strong className={styles.publicKey}>{device.publicKey}</strong>
 						</div>
 					</div>
+
+					{additionalInfo.length > 0 && (
+						<div className={styles.additionalInfo}>
+							<button
+								type="button"
+								className={styles.additionalInfoButton}
+								onClick={() => setInfoExpanded((prev) => !prev)}
+								aria-expanded={infoExpanded}
+							>
+								<div className={styles.additionalInfoTitle}>
+									<span>Additional Information</span>
+
+									<span className={styles.infoCount}>{additionalInfo.length}</span>
+								</div>
+
+								<span className={`${styles.chevron} ${infoExpanded ? styles.chevronExpanded : ''}`}>
+									<RiArrowDownSLine />
+								</span>
+							</button>
+
+							{infoExpanded && (
+								<div className={styles.additionalInfoGrid}>
+									{additionalInfo.map(([key, value]) => {
+										const isObject = value !== null && typeof value === 'object'
+
+										return (
+											<div
+												key={key}
+												className={`${styles.detail} ${isObject ? styles.fullWidth : ''}`}
+											>
+												<span>{formatInfoKey(key)}</span>
+
+												{isObject ? (
+													<pre className={styles.infoObject}>{formatInfoValue(value)}</pre>
+												) : (
+													<strong>{formatInfoValue(value)}</strong>
+												)}
+											</div>
+										)
+									})}
+								</div>
+							)}
+						</div>
+					)}
 
 					<div className={styles.actions}>
 						{device.status === 'active' ? (

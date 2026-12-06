@@ -10,6 +10,12 @@ export interface NebulaReactNativeOptions {
 	 * @default `/_nebula`
 	 */
 	basePath?: string
+
+	/**
+	 * Number of characters generated for enrollment codes. Must be same as your nebula server's `enrollmentCodeLength`.
+	 * @default 6
+	 */
+	enrollmentCodeLength?: number
 }
 
 export type NebulaReactNativeConfig = Required<NebulaReactNativeOptions>

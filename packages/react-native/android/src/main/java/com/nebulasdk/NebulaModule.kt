@@ -3,7 +3,9 @@ package com.nebulasdk
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.nebulasdk.crypto.KeyManager
+import com.nebulasdk.crypto.CryptoManager
 import com.nebulasdk.storage.StorageManager
+import com.nebulasdk.device.DeviceInfoManager
 
 import java.util.concurrent.Executors
 
@@ -15,6 +17,10 @@ class NebulaModule(reactContext: ReactApplicationContext) :
     private val storageManager by lazy {
         StorageManager(reactContext)
     }
+
+    private val cryptoManager by lazy { CryptoManager() }
+
+    private val deviceInfoManager by lazy {  DeviceInfoManager(reactContext) }
 
     private val executor = Executors.newSingleThreadExecutor()
 
@@ -74,6 +80,30 @@ class NebulaModule(reactContext: ReactApplicationContext) :
         }
     }
 
+    override fun randomInt(min: Double, max: Double, promise: Promise) {
+        execute(promise, "RANDOM_INT_GENERATION_FAILED") {
+            cryptoManager.randomInt(min, max)
+        }
+    }
+
+    override fun randomBytes(length: Double, promise: Promise) {
+        execute(promise, "RANDOM_BYTES_GENERATION_FAILED") {
+            cryptoManager.randomBytes(length)
+        }
+    }
+
+    override fun randomUUID(promise: Promise) {
+        execute(promise, "UUID_GENERATION_FAILED") {
+            cryptoManager.randomUUID()
+        }
+    }
+
+    override fun sha256(data: String, promise: Promise) {
+        execute(promise, "HASH_GENERATION_FAILED") {
+            cryptoManager.sha256(data)
+        }
+    }
+
     // Storage operations
 
     override fun setItem(
@@ -113,6 +143,14 @@ class NebulaModule(reactContext: ReactApplicationContext) :
     override fun hasItem(key: String, promise: Promise) {
         execute(promise, "STORAGE_LOOKUP_FAILED") {
             storageManager.hasItem(key)
+        }
+    }
+
+    // Device information
+
+    override fun getDeviceInfo(promise: Promise) {
+        execute(promise, "DEVICE_INFO_RETRIEVAL_FAILED") {
+            deviceInfoManager.getDeviceInfo()
         }
     }
 

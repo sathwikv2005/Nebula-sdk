@@ -93,18 +93,18 @@ android {
             keyPassword 'android'
         }
     }
-    buildTypes {
-        debug {
-            signingConfig signingConfigs.debug
-        }
-        release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
-            minifyEnabled enableProguardInReleaseBuilds
-            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
-        }
+   buildTypes {
+    debug {
+        signingConfig signingConfigs.debug
+        manifestPlaceholders["usesCleartextTraffic"] = "true"
     }
+    release {
+        signingConfig signingConfigs.debug
+        manifestPlaceholders["usesCleartextTraffic"] = "false"
+        minifyEnabled enableProguardInReleaseBuilds
+        proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+    }
+}
 }
 
 dependencies {

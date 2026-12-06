@@ -6,6 +6,7 @@ export async function NebulaFetch(
 	basePath: string,
 	url: string,
 	fetchOptions: RequestInit = {},
+	identity?: string,
 ): Promise<Response> {
 	const headers = new Headers(fetchOptions.headers)
 
@@ -18,11 +19,11 @@ export async function NebulaFetch(
 		})
 	}
 
-	const token = await login(sessions, url, basePath)
+	const token = await login(sessions, url, basePath, {}, identity)
 	const res = await request(token)
 
 	if (res.status === 401) {
-		const newToken = await forceLogin(sessions, url, basePath)
+		const newToken = await forceLogin(sessions, url, basePath, {}, identity)
 		return request(newToken)
 	}
 

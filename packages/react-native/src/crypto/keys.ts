@@ -28,6 +28,14 @@ export async function isHardwareBacked(alias: string): Promise<boolean> {
 	return NativeNebula.isHardwareBacked(alias)
 }
 
-export function getKeyAlias(url: string): string {
-	return `domain:${getOrigin(url)}`
+export function getKeyAlias(identity: string): string {
+	if (!identity.trim()) {
+		throw new TypeError('Device identity cannot be empty.')
+	}
+
+	if (/^https?:\/\//i.test(identity)) {
+		return `domain:${getOrigin(identity)}`
+	}
+
+	return `custom:${identity}`
 }

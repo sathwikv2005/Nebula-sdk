@@ -90,11 +90,12 @@ export async function forceLogin(
 	url: string,
 	basePath: string,
 	fetchOptions?: RequestInit,
+	identity?: string,
 ): Promise<string> {
 	const domain = getOrigin(url)
-	const keyAlias = getKeyAlias(url)
+	const keyAlias = getKeyAlias(identity ?? url)
 
-	const storedDevice = await NativeNebula.getItem(domain)
+	const storedDevice = await NativeNebula.getItem(`device:${keyAlias}`)
 
 	if (storedDevice === null) {
 		throw new NebulaError(
@@ -131,15 +132,17 @@ export async function forceLogin(
 		fetchOptions,
 	)
 
-	sessions.set(domain, session)
+	sessions.set(url, session, identity)
 
 	return session.token
 }
 
-export async function isLoggedIn(sessions: SessionStorage, url: string): Promise<boolean> {
-	const cached = sessions.get(getOrigin(url))
-	if (cached !== null) return true
-	return false
+export async function isLoggedIn(
+	sessions: SessionStorage,
+	url: string,
+	identity?: string,
+): Promise<boolean> {
+	return sessions.has(url, identity)
 }
 
 export async function login(
@@ -147,9 +150,10 @@ export async function login(
 	url: string,
 	basePath: string,
 	fetchOptions?: RequestInit,
+	identity?: string,
 ): Promise<string> {
-	const cached = sessions.get(getOrigin(url))
+	const cached = sessions.get(url, identity)
 	if (cached !== null) return cached.token
 
-	return forceLogin(sessions, url, basePath, fetchOptions)
+	return forceLogin(sessions, url, basePath, fetchOptions, identity)
 }

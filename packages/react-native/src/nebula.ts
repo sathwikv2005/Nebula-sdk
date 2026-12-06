@@ -39,80 +39,89 @@ export class Nebula {
 	}
 
 	/**
-	 * Checks whether a device identity key exists locally
-	 * for the specified server.
+	 * Checks whether a device identity key exists locally.
 	 *
 	 * This does not indicate whether the device is enrolled.
 	 *
+	 * @param identity Server URL or custom device identity.
 	 * @returns True if the key exists, otherwise false.
 	 */
-	keyExists(domain: string): Promise<boolean> {
-		return keyExists(getKeyAlias(domain))
+	keyExists(identity: string): Promise<boolean> {
+		return keyExists(getKeyAlias(identity))
 	}
 
 	/**
-	 * Retrieves the device's public key associated with the specified server.
+	 * Retrieves the public key associated with the specified identity.
+	 *
+	 * @param identity Server URL or custom device identity.
 	 * @returns The Base64-encoded DER public key, or null if no key exists.
 	 */
-	getPublicKey(domain: string): Promise<string | null> {
-		return getPublicKey(getKeyAlias(domain))
+	getPublicKey(identity: string): Promise<string | null> {
+		return getPublicKey(getKeyAlias(identity))
 	}
 
 	/**
-	 * Checks whether the device identity key associated with the
-	 * specified server is backed by secure hardware.
+	 * Checks whether the specified device identity key is backed
+	 * by secure hardware.
 	 *
-	 * @returns True if the key is hardware-backed, or false if
-	 * the key does not exist or is software-backed.
+	 * @param identity Server URL or custom device identity.
+	 * @returns True if hardware-backed, otherwise false.
 	 */
-	isHardwareBacked(domain: string): Promise<boolean> {
-		return isHardwareBacked(getKeyAlias(domain))
+	isHardwareBacked(identity: string): Promise<boolean> {
+		return isHardwareBacked(getKeyAlias(identity))
 	}
 
 	/**
-	 * Signs a message using the device identity key associated
-	 * with the specified server.
+	 * Signs a message using the specified device identity key.
 	 *
+	 * @param identity Server URL or custom device identity.
+	 * @param message The message to sign.
 	 * @returns The Base64-encoded signature.
 	 */
-	sign(domain: string, message: string): Promise<string> {
-		return sign(getKeyAlias(domain), message)
+	sign(identity: string, message: string): Promise<string> {
+		return sign(getKeyAlias(identity), message)
 	}
 
 	/**
 	 * Authenticates with the specified server.
 	 *
 	 * Reuses an existing session if it is still valid.
-	 *
+	 * @param identity Server URL or custom device identity.
 	 * @returns The session token.
 	 */
-	login(url: string, fetchOptions?: RequestInit): Promise<string> {
-		return login(this.sessions, url, this.config.basePath, fetchOptions)
+	login(url: string, fetchOptions?: RequestInit, identity?: string): Promise<string> {
+		return login(this.sessions, url, this.config.basePath, fetchOptions, identity)
 	}
 
 	/**
 	 * Login bypassing the cached session
+	 * @param identity Server URL or custom device identity.
 	 * @returns The newly issued session token.
 	 */
-	forceLogin(url: string, fetchOptions?: RequestInit): Promise<string> {
-		return forceLogin(this.sessions, url, this.config.basePath, fetchOptions)
+	forceLogin(url: string, fetchOptions?: RequestInit, identity?: string): Promise<string> {
+		return forceLogin(this.sessions, url, this.config.basePath, fetchOptions, identity)
 	}
 
 	/**
-	 *	Checks the local cache to see if a valid session exists
-	 * @returns `true` if a valid session exists with the provided domain, else returns `false`
+	 * Checks whether a locally cached, unexpired session exists
+	 * for the specified server and device identity.
+	 *
+	 * @param url Server URL.
+	 * @param identity Server URL or custom device identity.
+	 * @returns True if an unexpired cached session exists.
 	 */
-	isLoggedIn(url: string): Promise<boolean> {
-		return isLoggedIn(this.sessions, url)
+	isLoggedIn(url: string, identity?: string): Promise<boolean> {
+		return isLoggedIn(this.sessions, url, identity)
 	}
 
 	/**
 	 * Makes a request to a nebula device protected endpoint.
 	 * Automatically manages the authentication of the device
+	 * @param identity Server URL or custom device identity.
 	 * @returns HTTP response.
 	 */
-	fetch(url: string, fetchOptions?: RequestInit): Promise<Response> {
-		return NebulaFetch(this.sessions, this.config.basePath, url, fetchOptions)
+	fetch(url: string, fetchOptions?: RequestInit, identity?: string): Promise<Response> {
+		return NebulaFetch(this.sessions, this.config.basePath, url, fetchOptions, identity)
 	}
 
 	// TODO: enroll(url: string): Promise<string>

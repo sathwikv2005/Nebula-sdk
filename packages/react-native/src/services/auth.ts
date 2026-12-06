@@ -136,6 +136,12 @@ export async function forceLogin(
 	return session.token
 }
 
+export async function isLoggedIn(sessions: SessionStorage, url: string): Promise<boolean> {
+	const cached = sessions.get(getOrigin(url))
+	if (cached !== null) return true
+	return false
+}
+
 export async function login(
 	sessions: SessionStorage,
 	url: string,

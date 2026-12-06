@@ -1,6 +1,6 @@
 import { getKeyAlias, getPublicKey, isHardwareBacked, keyExists, sign } from './crypto/keys'
 import { ConfigurationError } from './errors/configuration'
-import { forceLogin, login } from './services/auth'
+import { forceLogin, isLoggedIn, login } from './services/auth'
 import { NebulaFetch } from './services/fetch'
 import { SessionStorage } from './storage/session'
 import type { NebulaReactNativeConfig, NebulaReactNativeOptions } from './types/config'
@@ -81,11 +81,20 @@ export class Nebula {
 		return login(this.sessions, url, this.config.basePath, fetchOptions)
 	}
 
-	/** Login bypassing the cached session
+	/**
+	 * Login bypassing the cached session
 	 * @returns The newly issued session token.
 	 */
 	forceLogin(url: string, fetchOptions?: RequestInit): Promise<string> {
 		return forceLogin(this.sessions, url, this.config.basePath, fetchOptions)
+	}
+
+	/**
+	 *	Checks the local cache to see if a valid session exists
+	 * @returns `true` if a valid session exists with the provided domain, else returns `false`
+	 */
+	isLoggedIn(url: string): Promise<boolean> {
+		return isLoggedIn(this.sessions, url)
 	}
 
 	/**
@@ -96,4 +105,10 @@ export class Nebula {
 	fetch(url: string, fetchOptions?: RequestInit): Promise<Response> {
 		return NebulaFetch(this.sessions, this.config.basePath, url, fetchOptions)
 	}
+
+	// TODO: enroll(url: string): Promise<string>
+
+	// TODO: isEnrolled(url: string): Promise<boolean>
+
+	// TODO: forget(url: string): Promise<void>
 }

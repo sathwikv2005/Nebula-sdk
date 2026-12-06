@@ -8,6 +8,7 @@ import type { NebulaReactNativeConfig, NebulaReactNativeOptions } from './types/
 const DEFAULT_CONFIG: NebulaReactNativeConfig = {
 	requireHardwareBackedKeys: true,
 	basePath: '/_nebula',
+	enrollmentCodeLength: 6,
 }
 
 export class Nebula {
@@ -19,6 +20,7 @@ export class Nebula {
 			requireHardwareBackedKeys:
 				options.requireHardwareBackedKeys ?? DEFAULT_CONFIG.requireHardwareBackedKeys,
 			basePath: (options.basePath ?? DEFAULT_CONFIG.basePath).replace(/\/+$/, ''),
+			enrollmentCodeLength: options.enrollmentCodeLength ?? DEFAULT_CONFIG.enrollmentCodeLength,
 		}
 		if (
 			!this.config.basePath.startsWith('/') ||
@@ -26,6 +28,13 @@ export class Nebula {
 			/[?#\\]/.test(this.config.basePath)
 		) {
 			throw new ConfigurationError('Invalid Nebula base path.')
+		}
+		if (
+			!Number.isSafeInteger(this.config.enrollmentCodeLength) ||
+			this.config.enrollmentCodeLength < 6 ||
+			this.config.enrollmentCodeLength > 12
+		) {
+			throw new ConfigurationError('Enrollment code length must be an integer between 6 and 12.')
 		}
 	}
 

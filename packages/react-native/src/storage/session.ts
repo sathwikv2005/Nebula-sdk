@@ -31,6 +31,16 @@ export class SessionStorage {
 		this.sessions.delete(this.getSessionKey(url, identity))
 	}
 
+	removeIdentity(keyAlias: string): void {
+		for (const key of this.sessions.keys()) {
+			const [, alias] = JSON.parse(key) as [string, string]
+
+			if (alias === keyAlias) {
+				this.sessions.delete(key)
+			}
+		}
+	}
+
 	has(url: string, identity?: string): boolean {
 		return this.get(url, identity) !== null
 	}

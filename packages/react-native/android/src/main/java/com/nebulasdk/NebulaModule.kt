@@ -4,6 +4,7 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.nebulasdk.crypto.KeyManager
 import com.nebulasdk.storage.StorageManager
+import com.nebulasdk.crypto.CryptoManager
 
 import java.util.concurrent.Executors
 
@@ -15,6 +16,8 @@ class NebulaModule(reactContext: ReactApplicationContext) :
     private val storageManager by lazy {
         StorageManager(reactContext)
     }
+
+    private val cryptoManager by lazy { CryptoManager() }
 
     private val executor = Executors.newSingleThreadExecutor()
 
@@ -71,6 +74,30 @@ class NebulaModule(reactContext: ReactApplicationContext) :
     override fun isHardwareBacked(alias: String, promise: Promise) {
         execute(promise, "KEY_INSPECTION_FAILED") {
             keyManager.isHardwareBacked(alias)
+        }
+    }
+
+    override fun randomInt(min: Double, max: Double, promise: Promise) {
+        execute(promise, "RANDOM_INT_GENERATION_FAILED") {
+            cryptoManager.randomInt(min, max)
+        }
+    }
+
+    override fun randomBytes(length: Double, promise: Promise) {
+        execute(promise, "RANDOM_BYTES_GENERATION_FAILED") {
+            cryptoManager.randomBytes(length)
+        }
+    }
+
+    override fun randomUUID(promise: Promise) {
+        execute(promise, "UUID_GENERATION_FAILED") {
+            cryptoManager.randomUUID()
+        }
+    }
+
+    override fun sha256(data: String, promise: Promise) {
+        execute(promise, "HASH_GENERATION_FAILED") {
+            cryptoManager.sha256(data)
         }
     }
 

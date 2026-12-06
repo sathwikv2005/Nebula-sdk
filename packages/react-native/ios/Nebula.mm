@@ -1,10 +1,12 @@
 #import "Nebula.h"
 #import "crypto/KeyManager.h"
+#import "crypto/CryptoManager.h"
 #import "storage/StorageManager.h"
 
 @implementation Nebula {
     KeyManager *_keyManager;
     StorageManager *_storageManager;
+    CryptoManager *_cryptoManager;
     dispatch_queue_t _queue;
 }
 
@@ -15,6 +17,7 @@
     if (self) {
         _keyManager = [[KeyManager alloc] init];
         _storageManager = [[StorageManager alloc] init];
+        _cryptoManager = [[CryptoManager alloc] init];
 
         _queue = dispatch_queue_create(
             "com.nebulasdk.operations",
@@ -130,6 +133,57 @@
         operation:^id(NSError **error) {
             return @([self->_keyManager isHardwareBacked:alias
                                                     error:error]);
+        }];
+}
+
+- (void)randomInt:(double)min
+              max:(double)max
+          resolve:(RCTPromiseResolveBlock)resolve
+           reject:(RCTPromiseRejectBlock)reject
+{
+    [self execute:resolve
+           reject:reject
+        errorCode:@"RANDOM_INT_GENERATION_FAILED"
+        operation:^id(NSError **error) {
+            return [self->_cryptoManager randomInt:min
+                                               max:max
+                                             error:error];
+        }];
+}
+
+- (void)randomBytes:(double)length
+            resolve:(RCTPromiseResolveBlock)resolve
+             reject:(RCTPromiseRejectBlock)reject
+{
+    [self execute:resolve
+           reject:reject
+        errorCode:@"RANDOM_BYTES_GENERATION_FAILED"
+        operation:^id(NSError **error) {
+            return [self->_cryptoManager randomBytes:length
+                                                 error:error];
+        }];
+}
+
+- (void)randomUUID:(RCTPromiseResolveBlock)resolve
+             reject:(RCTPromiseRejectBlock)reject
+{
+    [self execute:resolve
+           reject:reject
+        errorCode:@"UUID_GENERATION_FAILED"
+        operation:^id(NSError **error) {
+            return [self->_cryptoManager randomUUID];
+        }];
+}
+
+- (void)sha256:(NSString *)data
+        resolve:(RCTPromiseResolveBlock)resolve
+         reject:(RCTPromiseRejectBlock)reject
+{
+    [self execute:resolve
+           reject:reject
+        errorCode:@"HASH_GENERATION_FAILED"
+        operation:^id(NSError **error) {
+            return [self->_cryptoManager sha256:data];
         }];
 }
 

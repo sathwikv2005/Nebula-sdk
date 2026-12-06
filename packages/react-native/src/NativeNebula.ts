@@ -14,6 +14,12 @@ export interface Spec extends TurboModule {
 	getItem(key: string): Promise<string | null>
 	removeItem(key: string): Promise<void>
 	hasItem(key: string): Promise<boolean>
+
+	// crypto util
+	randomInt(min: number, max: number): Promise<number>
+	randomBytes(length: number): Promise<string>
+	randomUUID(): Promise<string>
+	sha256(data: string): Promise<string>
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('Nebula')

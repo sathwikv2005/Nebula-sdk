@@ -2,8 +2,8 @@ import { getKeyAlias } from '../crypto/keys'
 import { NebulaError } from '../errors'
 import NativeNebula from '../NativeNebula'
 import type { SessionStorage } from '../storage/session'
-import type { DeviceCredentials } from '../types/device'
 import type { Session } from '../types/session'
+import { getDevice } from '../util/device'
 import { request } from '../util/request'
 import { getOrigin } from '../util/url'
 
@@ -69,19 +69,15 @@ export async function forceLogin(
 	const domain = getOrigin(url)
 	const keyAlias = getKeyAlias(identity ?? url)
 
-	const storedDevice = await NativeNebula.getItem(`device:${keyAlias}`)
+	const device = await getDevice(keyAlias)
 
-	if (storedDevice === null) {
+	if (device === null) {
 		throw new NebulaError(
 			'Device is not enrolled with this server. Please enroll before authenticating.',
 		)
 	}
 
-	let device: DeviceCredentials
-
 	try {
-		device = JSON.parse(storedDevice)
-
 		if (!device || typeof device.deviceId !== 'string' || !device.deviceId.trim()) {
 			throw new Error('Invalid device ID.')
 		}

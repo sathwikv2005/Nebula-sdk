@@ -9,14 +9,11 @@ export function parseDeviceInfo(info: unknown): DeviceInfo {
 	const getString = (key: string, fallback: string): string => {
 		const value = data[key]
 
-		if (typeof value !== 'string' || !value.trim()) {
-			return fallback
-		}
-
-		return value.trim().slice(0, 128)
+		return typeof value === 'string' && value.trim() ? value.trim().slice(0, 128) : fallback
 	}
 
 	return {
+		...data,
 		name: getString('name', 'Unknown'),
 		platform: getString('platform', 'Unknown'),
 		os: getString('os', 'Unknown'),

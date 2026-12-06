@@ -6,9 +6,7 @@ import { Nebula } from '@nebula-sdk/react-native'
 const DOMAIN = 'https://nebula.example.com'
 const CHALLENGE = 'nebula-test-challenge'
 
-const nebula = new Nebula({
-	domain: DOMAIN,
-})
+const nebula = new Nebula()
 
 export default function App() {
 	const [output, setOutput] = useState('')
@@ -37,7 +35,7 @@ export default function App() {
 				<Button
 					title="Sign Challenge"
 					disabled={busy}
-					onPress={() => execute(() => nebula.sign(CHALLENGE))}
+					onPress={() => execute(() => nebula.sign(DOMAIN, CHALLENGE))}
 				/>
 			</View>
 

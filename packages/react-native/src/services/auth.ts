@@ -1,37 +1,11 @@
 import { getKeyAlias } from '../crypto/keys'
-import { NebulaError, NetworkRequestError } from '../errors'
+import { NebulaError } from '../errors'
 import NativeNebula from '../NativeNebula'
 import type { SessionStorage } from '../storage/session'
-import type { ApiResponse } from '../types/apiResponse'
 import type { DeviceCredentials } from '../types/device'
 import type { Session } from '../types/session'
+import { request } from '../util/request'
 import { getOrigin } from '../util/url'
-
-async function request(endpoint: string, options: RequestInit): Promise<ApiResponse<null>> {
-	let res: Response
-
-	try {
-		res = await fetch(endpoint, options)
-	} catch (error) {
-		throw new NetworkRequestError(`Network request failed: ${endpoint}`, { cause: error })
-	}
-
-	let raw: ApiResponse<null>
-
-	try {
-		raw = await res.json()
-	} catch (error) {
-		throw new NetworkRequestError(`Invalid server response: ${endpoint} (HTTP ${res.status})`, {
-			cause: error,
-		})
-	}
-
-	if (!res.ok || !raw.success) {
-		throw new NebulaError(raw.error?.message ?? `Request failed: ${endpoint} (HTTP ${res.status})`)
-	}
-
-	return raw
-}
 
 async function requestChallenge(
 	domain: string,

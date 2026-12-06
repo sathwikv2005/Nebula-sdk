@@ -43,6 +43,7 @@
 		"@react-native/typescript-config": "0.88.0",
 		"@types/react": "^19.2.0",
 		"react-native-builder-bob": "^0.43.2",
+		"react-native-dotenv": "^5.0.0",
 		"react-native-monorepo-config": "^0.4.0"
 	},
 	"engines": {

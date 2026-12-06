@@ -1,6 +1,7 @@
 import { getKeyAlias, getPublicKey, isHardwareBacked, keyExists, sign } from './crypto/keys'
 import { ConfigurationError } from './errors/configuration'
 import { forceLogin, isLoggedIn, login } from './services/auth'
+import { forget, isEnrolled, requestEnrollment } from './services/enrollment'
 import { NebulaFetch } from './services/fetch'
 import { SessionStorage } from './storage/session'
 import type { NebulaReactNativeConfig, NebulaReactNativeOptions } from './types/config'
@@ -124,9 +125,49 @@ export class Nebula {
 		return NebulaFetch(this.sessions, this.config.basePath, url, fetchOptions, identity)
 	}
 
-	// TODO: enroll(url: string): Promise<string>
+	/**
+	 * Generates a device identity key and submits an enrollment request
+	 * to the specified server.
+	 *
+	 * Administrator approval may be required before authentication.
+	 *
+	 * @param url Server URL.
+	 * @param identity Optional custom device identity.
+	 * @returns The enrollment code.
+	 */
+	requestEnrollment(url: string, identity?: string): Promise<string> {
+		return requestEnrollment(
+			url,
+			this.config.basePath,
+			this.config.enrollmentCodeLength,
+			this.config.requireHardwareBackedKeys,
+			identity,
+		)
+	}
 
-	// TODO: isEnrolled(url: string): Promise<boolean>
+	/**
+	 * Checks whether local enrollment credentials and the associated
+	 * device identity key exist.
+	 *
+	 * This does not verify whether the server has approved, revoked,
+	 * or deleted the device.
+	 *
+	 * @param identity Server URL or custom device identity.
+	 * @returns True if local enrollment credentials and key exist.
+	 */
+	isEnrolled(identity: string): Promise<boolean> {
+		return isEnrolled(identity)
+	}
 
-	// TODO: forget(url: string): Promise<void>
+	/**
+	 * Removes the locally stored device identity key, device credentials,
+	 * and all cached sessions associated with the specified identity.
+	 *
+	 * This does not revoke or delete the device on the server.
+	 *
+	 * @param identity Server URL or custom device identity.
+	 */
+	forget(identity: string): Promise<void> {
+		return forget(this.sessions, identity)
+	}
 }

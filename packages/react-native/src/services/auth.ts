@@ -15,7 +15,7 @@ async function requestChallenge(
 ): Promise<string> {
 	const endpoint = `${domain}${basePath}/auth/challenge/${encodeURIComponent(deviceId)}`
 
-	const raw = await request(endpoint, {
+	const raw = await request<null>(endpoint, {
 		...fetchOptions,
 		method: 'GET',
 		body: undefined,
@@ -41,7 +41,7 @@ async function verifySignature(
 	const headers = new Headers(fetchOptions?.headers)
 	headers.set('Content-Type', 'application/json')
 
-	const raw = await request(endpoint, {
+	const raw = await request<null>(endpoint, {
 		...fetchOptions,
 		headers,
 		method: 'POST',

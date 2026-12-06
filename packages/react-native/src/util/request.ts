@@ -1,7 +1,7 @@
 import { NebulaError, NetworkRequestError } from '../errors'
 import type { ApiResponse } from '../types/apiResponse'
 
-export async function request(endpoint: string, options?: RequestInit): Promise<ApiResponse<null>> {
+export async function request<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>> {
 	let res: Response
 
 	try {
@@ -10,7 +10,7 @@ export async function request(endpoint: string, options?: RequestInit): Promise<
 		throw new NetworkRequestError(`Network request failed: ${endpoint}`, { cause: error })
 	}
 
-	let raw: ApiResponse<null>
+	let raw: ApiResponse<T>
 
 	try {
 		raw = await res.json()

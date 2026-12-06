@@ -12,5 +12,32 @@ export interface DeviceInfo {
 	os?: string
 	osVersion?: string
 	appVersion?: string
+
+	manufacturer?: string
+	brand?: string
+	model?: string
+	device?: string
+	hardware?: string
+	board?: string
+	product?: string
+
+	architecture?: string
+	supportedAbis?: string[]
+	totalMemory?: number
+	cpuCount?: number
+
+	apiLevel?: number
+	securityPatch?: string
+	buildId?: string
+	buildType?: string
+
+	bundleId?: string
+	buildNumber?: string
+	appName?: string
+
+	isEmulator?: boolean
+	isTablet?: boolean
+	isHardwareBacked?: boolean
+
 	[key: string]: unknown
 }

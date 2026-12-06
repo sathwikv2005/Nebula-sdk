@@ -2,11 +2,13 @@
 #import "crypto/KeyManager.h"
 #import "crypto/CryptoManager.h"
 #import "storage/StorageManager.h"
+#import "device/DeviceInfoManager.h"
 
 @implementation Nebula {
     KeyManager *_keyManager;
-    StorageManager *_storageManager;
     CryptoManager *_cryptoManager;
+    StorageManager *_storageManager;
+    DeviceInfoManager *_deviceInfoManager;
     dispatch_queue_t _queue;
 }
 
@@ -16,8 +18,9 @@
 
     if (self) {
         _keyManager = [[KeyManager alloc] init];
-        _storageManager = [[StorageManager alloc] init];
         _cryptoManager = [[CryptoManager alloc] init];
+        _storageManager = [[StorageManager alloc] init];
+        _deviceInfoManager = [[DeviceInfoManager alloc] init];
 
         _queue = dispatch_queue_create(
             "com.nebulasdk.operations",
@@ -239,6 +242,19 @@
         errorCode:@"STORAGE_LOOKUP_FAILED"
         operation:^id(NSError **error) {
             return @([self->_storageManager hasItem:key]);
+        }];
+}
+
+#pragma mark - Device information
+
+- (void)getDeviceInfo:(RCTPromiseResolveBlock)resolve
+              reject:(RCTPromiseRejectBlock)reject
+{
+    [self execute:resolve
+           reject:reject
+        errorCode:@"DEVICE_INFO_RETRIEVAL_FAILED"
+        operation:^id(NSError **error) {
+            return [self->_deviceInfoManager getDeviceInfo];
         }];
 }
 

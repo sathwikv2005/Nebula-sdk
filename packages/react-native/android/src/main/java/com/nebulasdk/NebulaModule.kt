@@ -3,8 +3,9 @@ package com.nebulasdk
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.nebulasdk.crypto.KeyManager
-import com.nebulasdk.storage.StorageManager
 import com.nebulasdk.crypto.CryptoManager
+import com.nebulasdk.storage.StorageManager
+import com.nebulasdk.device.DeviceInfoManager
 
 import java.util.concurrent.Executors
 
@@ -18,6 +19,8 @@ class NebulaModule(reactContext: ReactApplicationContext) :
     }
 
     private val cryptoManager by lazy { CryptoManager() }
+
+    private val deviceInfoManager by lazy {  DeviceInfoManager(reactContext) }
 
     private val executor = Executors.newSingleThreadExecutor()
 
@@ -140,6 +143,14 @@ class NebulaModule(reactContext: ReactApplicationContext) :
     override fun hasItem(key: String, promise: Promise) {
         execute(promise, "STORAGE_LOOKUP_FAILED") {
             storageManager.hasItem(key)
+        }
+    }
+
+    // Device information
+
+    override fun getDeviceInfo(promise: Promise) {
+        execute(promise, "DEVICE_INFO_RETRIEVAL_FAILED") {
+            deviceInfoManager.getDeviceInfo()
         }
     }
 

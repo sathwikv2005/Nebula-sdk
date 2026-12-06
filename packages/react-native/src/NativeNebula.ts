@@ -1,4 +1,4 @@
-import { TurboModuleRegistry, type TurboModule } from 'react-native'
+import { TurboModuleRegistry, type TurboModule, type CodegenTypes } from 'react-native'
 
 export interface Spec extends TurboModule {
 	// keyManager
@@ -20,6 +20,9 @@ export interface Spec extends TurboModule {
 	randomBytes(length: number): Promise<string>
 	randomUUID(): Promise<string>
 	sha256(data: string): Promise<string>
+
+	// device info
+	getDeviceInfo(): Promise<CodegenTypes.UnsafeObject>
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('Nebula')

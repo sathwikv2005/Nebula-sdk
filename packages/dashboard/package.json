@@ -1,6 +1,6 @@
 {
 	"name": "@nebula-sdk/dashboard",
-	"version": "0.1.0",
+	"version": "1.0.0",
 	"description": "Web dashboard for Nebula device management",
 	"license": "MIT",
 	"type": "module",

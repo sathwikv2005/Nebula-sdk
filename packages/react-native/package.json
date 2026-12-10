@@ -1,6 +1,6 @@
 {
 	"name": "@nebula-sdk/react-native",
-	"version": "0.1.0",
+	"version": "1.0.0",
 	"description": "React Native client for Nebula device authentication",
 	"author": "sathwikv2005 <sathwikv2005@gmail.com> (https://github.com/sathwikv2005)",
 	"homepage": "https://github.com/sathwikv2005/Nebula-sdk#readme",
